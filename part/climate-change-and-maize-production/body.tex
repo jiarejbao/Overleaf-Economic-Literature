@@ -27,5 +27,26 @@ yield\_t\_ha, yield\_recovered, ln\_yield 前者数据来源于XXX，是每个�
 3、Expressive Variables
 precip_mm,gdd27,hdd27,gdd28,hdd28,gdd29,hdd29,gdd30,hdd30,
 p,mu_p,g27,h27,mu_g27,mu_h27,g28,h28,mu_g28,mu_h28,g29,h29,mu_g29,mu_h29,g30,h30,mu_g30,mu_h30
+降水量数据、温度数据来源是？原始数据的分辨率是？
+合并到 county-year 分辨率的方法是，逐级聚合过程中的变量描述性统计是？
+
+gdd, hdd 的含义是，构造逻辑是？
+
+gdd/hdd 不同的温度阈值标准 27, 28, 29, 30 的选取标准是？有严格的best fit步骤吗？还是只做 baseline 和robust 区分？
+
+mu\_ 参数的含义是？作为 baseline or robust?
 
 4、Controlled Variables
+当前 panel table 中并没有控制变量。
+
+5、fixed effect
+baseline 的 fe 和稳健性标准误形式是？
+robust 的fe和稳健性标准误形式是？
+
+\section{Model Identification}
+\subsection{baseline model}
+model identification + variable definition + data range
+
+coefficient intepretion
+
+\subsection{robust experiment design}
