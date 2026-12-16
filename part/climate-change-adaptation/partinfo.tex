@@ -23,7 +23,7 @@
 
 \chapter{Climate Change Adaptation 研究脉络梳理}
 \label{ch:info-climate-change-adaptation}
-\chdate{2026-10-18}{2026-11-19}
+\chdate{2026-10-18}{2026-12-16}
 
 本 part 梳理 climate change adaptation 研究的脉络。领域围绕的问题只有一个：climate change 会带来多大损害，经济主体又能通过长期 adaptation 抵消其中多少。本领域随 climate change 议题的兴起而出现；随着 adaptation 成为研究重点，方法重心从「估计影响」移向「检验 adaptation」。发展史按「当时面对什么问题、用什么方法回答、得到了什么发现、遗留了什么问题」登记，被推翻或修正的结论照实收录。
 
@@ -43,6 +43,7 @@
   \item \textbf{2016}：Burke 与 Emerick 用 \index{long differences}long differences（两个长时段均值之差），对比 long-run response 与 panel approach 给出的 short-run response，考察美国农业的 adaptation \citep{burke2016adaptation}。同年 Hsiang 的综述系统整理了 climate econometrics 的各种 research designs \citep{hsiang2016climate}（\chref{ch:hsiang-2016}）。
   \item \textbf{2021}：Mérel 与 Gammans 把「nonlinear panel approach 的系数在多大程度上反映 long-run adaptation」形式化为可计算的 asymptotic bias 分解问题，并提出 climate penalty 增广回归（\chref{ch:merel-gammans-2021}）。
   \item \textbf{2024}：Da、Xu、Yi 与 McCarl 把 climate penalty model 用于中国冬小麦县级面板，配合分季节的 degree-days 变量 \citep{da2024climate}（\chref{ch:da-et-al-2024}）。
+  \item \textbf{2026}：Wen、Zhang 与 Alston 把 climate penalty model 用于加州四种多年生作物，按 phenological phase 设变量，climate 取逐年移动的 20 年均值 \citep{wen2026climate}（\chref{ch:wen-et-al-2026}）。
   \item 待补：Schlenker 与 Roberts（2009）的非线性温度响应一站；结构外推一站；各点落位后本时间线与「发现线」互相对照修订。
 \end{itemize}
 
@@ -64,7 +65,7 @@
 
 \textbf{第二站：\index{nonlinear panel approach}nonlinear panel approach（非线性面板法，weather 变量以二次项等非线性形式进入面板）。}这一站的模型源头是 \citet{mcintosh2006identifying}（2006，工作稿）：其式 (1) 即含 penalty 结构 $(x_{it}-\mu_i)^2$ 的 DGP，其 ``hybrid estimator''（全局平方项与组内平方项并设）是 \chref{ch:merel-gammans-2021} 增广回归的前身，摘要一句 ``a quadratic explanatory variable causes group means to re-enter the identification''\citep[摘要页；式 (1) 在第~4 页，hybrid estimator 在第~5--6 页]{mcintosh2006identifying} 即 proposition 的最早表述；``climate penalty'' 这个名字则由 Mérel 与 Gammans 命名\citep[第~1213 页]{merel2021climate}。宏观尺度上的代表应用是 \chref{ch:burke-hsiang-miguel-2015}：\citet{burke2015global} 用 166 国 1960--2010 年度面板，``comparing a country to itself in years when it is exposed to warmer- versus cooler-than-average temperatures due to naturally occurring stochastic atmospheric changes''\citep[第~236 页]{burke2015global}，配二次温度项，得到 ``country-level economic production is smooth, non-linear, and concave in temperature (Fig.~2a), with a maximum at 13~$^\circ$C''\citep[第~236 页]{burke2015global}。这一步改变了 identification 的 variation 构成——非线性项与 \index{fixed effects}fixed effects 并用，使横截面 \index{climatic differences}climatic differences（气候差异）重新进入模型识别——由此形成 \citet{merel2021climate} 整理的 proposition（命题）：``Including nonlinearities in explanatory weather variables in a fixed-effects panel regression allows cross-sectional weather variation to enter model identification, suggesting that the estimates obtained from a nonlinear panel model at least partially reflect long-run adaptation to climate''\citep[第~1208 页]{merel2021climate}。该 proposition 在 2021 年前已被多项研究谨慎承认（名单见同页正文，其中有 \citealp{mcintosh2006identifying} 与 \citealp{burke2015global}），但它只回答了「估计里有没有 long-run 成分」：``the extent to which nonlinear panel estimates should be thought of as inclusive of climatic adaptation remains unclear''\citep[第~1208 页]{merel2021climate}。两点须防误读：其一，\citet{burke2015global} 是这一站的旗舰应用而非首创；其二，「线性对非线性」是教学简化——\citet{deschenes2007economic} 的利润方程已对 degree-days 与降水取二次（第~367 页），故它同列于 \citet{merel2021climate} 的二次设定面板名单（第~1208 页脚注~3）；真正决定系数如何解释的，是 penalty 结构是否在回归里。
 
-\textbf{第三站：climate penalty approach（2021，\chref{ch:merel-gammans-2021}）。}这一站回答 proposition 悬置的「多少」：在 McIntosh 与 Schlenker（2006）提出的模型框架上（\citealp{mcintosh2006identifying}），把「nonlinear panel estimates 里 long-run 成分占多少」形式化为可计算的 \index{asymptotic bias}asymptotic bias（渐近偏差）分解。其一，``panel estimates from the quadratic weather-outcome relationship can be thought of as a weighted average of short- and long-run responses, with the weight on the long-run coefficients increasing with the share of overall weather variation attributable to cross-sectional (i.e., climatic) differences''\citep[第~1209 页]{merel2021climate}；weather 分布无 skewness 时为 convex combination（凸组合，第~1217 页），线性情形下偏差方向由条件于 location 的 weather 分布的 \index{skewness}skewness（偏度）决定，可正可负（第~1215 页）。其二，同一框架反向给出一致估计的路线：在面板中显式加入 \index{climate penalty}climate penalty term，一次回归同时得到 conditional on climate 的 short-run response、全局 long-run response 与一个 \index{climatic adaptation}climatic adaptation 的正式检验（第~1210、1220--1221 页）；该检验与 long differences 的检验同型，``our test of climatic adaptation is implicit in that it relies on the comparison of short-run versus long-run outcome responses''\citep[第~1210 页]{merel2021climate}。这一设定此后被直接搬用到新的作物与国家：本 part 的 Application 1（\chref{ch:da-et-al-2024}）把它用于中国冬小麦，配合分季节的 degree-days 变量，并报告了 penalty term 全部加入时出现的反常符号；它成为这条线上通行的做法。模型 terms 与解释 terms 在这条线上的逐条对应与显式分解，见精读章 \chref{ch:merel-gammans-2021}。
+\textbf{第三站：climate penalty approach（2021，\chref{ch:merel-gammans-2021}）。}这一站回答 proposition 悬置的「多少」：在 McIntosh 与 Schlenker（2006）提出的模型框架上（\citealp{mcintosh2006identifying}），把「nonlinear panel estimates 里 long-run 成分占多少」形式化为可计算的 \index{asymptotic bias}asymptotic bias（渐近偏差）分解。其一，``panel estimates from the quadratic weather-outcome relationship can be thought of as a weighted average of short- and long-run responses, with the weight on the long-run coefficients increasing with the share of overall weather variation attributable to cross-sectional (i.e., climatic) differences''\citep[第~1209 页]{merel2021climate}；weather 分布无 skewness 时为 convex combination（凸组合，第~1217 页），线性情形下偏差方向由条件于 location 的 weather 分布的 \index{skewness}skewness（偏度）决定，可正可负（第~1215 页）。其二，同一框架反向给出一致估计的路线：在面板中显式加入 \index{climate penalty}climate penalty term，一次回归同时得到 conditional on climate 的 short-run response、全局 long-run response 与一个 \index{climatic adaptation}climatic adaptation 的正式检验（第~1210、1220--1221 页）；该检验与 long differences 的检验同型，``our test of climatic adaptation is implicit in that it relies on the comparison of short-run versus long-run outcome responses''\citep[第~1210 页]{merel2021climate}。这一设定此后被直接搬用到新的作物与国家：本 part 的 Application 1（\chref{ch:da-et-al-2024}）把它用于中国冬小麦，配合分季节的 degree-days 变量，并报告了 penalty term 全部加入时出现的反常符号；Application 2（\chref{ch:wen-et-al-2026}）用于加州多年生作物，把固定的 climate 换成移动的 20 年均值，对全部 weather 变量加 penalty term，同样遇到反常的正号。变量增多之后 penalty term 如何取舍，是这一站目前未解决的问题。模型 terms 与解释 terms 在这条线上的逐条对应与显式分解，见精读章 \chref{ch:merel-gammans-2021}。
 
 \subsection{把两条线放进同一框架：Hsiang（2016）}
 
@@ -74,7 +75,7 @@
 
 \section{发现线}
 
-待补：本领域已确认的重点结论与量级区间，随各精读章「结果与解释」节落地回填；数字必须带表号（页码）与样本口径。不同研究的 climate 变量定义、样本与被解释变量不同，下列数字不得跨条比较大小。目前已可登记六条。
+待补：本领域已确认的重点结论与量级区间，随各精读章「结果与解释」节落地回填；数字必须带表号（页码）与样本口径。不同研究的 climate 变量定义、样本与被解释变量不同，下列数字不得跨条比较大小。目前已可登记七条。
 
 其一与其二出自 \chref{ch:merel-gammans-2021}：摘要报告对美国与法国的作物单产找到了 long-run climatic adaptation 的一些证据；方法线悬置的「面板系数里 long-run 成分占多少」第一次有了量级回答——growing season 平均温度的效应应主要按 long-run response 解读，三个面板的长期权重分别为 98\%、88\%、86\%，growing season 降水的效应则含相当大的 short-run 成分，长期权重分别为 41\%、7\%、53\%（Table~2 与正文，第~1225 页；样本口径：美国县面板为 100 度经线以东、不含 Florida 的县，$I=2{,}391$；Corn Belt 三州 Iowa、Illinois、Indiana，$I=293$；法国 department 级面板，$I=88$；三面板均 $T=66$；美国的产出为玉米与大豆单产，法国为小麦与大麦单产，第~1224 页）。
 
@@ -84,13 +85,15 @@
 
 其五出自 Burke 与 Emerick（2016，本讲义未设精读章）：``Longer run adaptations appear to have mitigated less than half—and more likely none—of the large negative short-run impacts of extreme heat on productivity''\citep[第~106 页，摘要]{burke2016adaptation}（美国县级农业，long differences 对面板估计）。
 
-其六出自 \chref{ch:da-et-al-2024}（中国黄淮海 352 县、1981--2015 年、冬小麦对数单产）：是否纳入 freezing 变量决定 projection 的符号，不计时各情景减产 12.5\% 到 48.2\%，计入时小幅增产 1.9\% 到 2.5\%（第~817、837 页）；long-run 口径下 Fall 高于 24\,$^\circ$C 的 degree-days 每多 10 个减产 7.0\%，conventional 面板的对应数字是 11.4\%（Table~2，第~829、832 页）。
+其六出自 \chref{ch:da-et-al-2024}（中国黄淮海 352 县、1981--2015 年、冬小麦对数单产）：是否纳入 freezing 变量在多数情景下决定 projection 的符号，不计时减产 12.5\% 到 48.2\%，计入时小幅增产 1.9\% 到 2.5\%（第~817、835、837 页；升温最大的 SSP585、2081--2100 情景除外，计入后仍减产）。这一条以二次时间趋势的设定为条件：换成 year fixed effects 后，Spring freezing 的系数由 $-0.113$ 变为 $-0.001$（在线补充材料 Table~A7）。long-run 口径下 Fall 高于 24\,$^\circ$C 的 degree-days 每多 10 个减产 7.0\%，conventional 面板的对应数字是 11.4\%（Table~2，第~829、832 页）。
+
+其七出自 \chref{ch:wen-et-al-2026}（加州县级面板、1971--2019 年、多年生作物对数单产）：walnuts 的休眠期变暖与 almonds 的花期变暖在 short run 与 long run 都减产，未检出 adaptation；wine grapes 的休眠期变暖只在 short run 减产，温度 penalty 系数为 $-3.196$（标准误 1.296，乘以 100 报告，Table~3，第~15 页）。
 
 待补：被推翻或修正的结论（如早期 Ricardian 外推的争议）。已可登记两例。第一例，\chref{ch:deschenes-greenstone-2007} 重做 hedonic 估计，``estimates of the effect of the benchmark doubling of greenhouse gases on the value of agricultural land range from $-\$200$ billion (2002\$) to \$320 billion (or $-18$ percent to 29 percent)''\citep[第~357 页]{deschenes2007economic}，比此前文献记录的区间更宽，结论是 ``Despite its theoretical appeal, we conclude that the hedonic method may be unreliable in this setting''\citep[第~357 页]{deschenes2007economic}。第二例是对一种做法的修正：把 long differences 估计与 conventional 面板估计之差当作 adaptation 的量度，前提是面板估计代表 short-run response；\chref{ch:merel-gammans-2021} 说明面板估计本身是 short-run 与 long-run response 的加权平均，\chref{ch:da-et-al-2024} 据此指出这种比较可能低估 adaptation（该文第~836 页）。
 
 \section{章节速查表}
 
-本表是「章与 partinfo 互指」的锚：每篇精读章一格。讲方法的各章在前，应用篇在后；应用篇按收入本 part 的先后编号（Application 1、2……），编号出现在目录、页眉、本表与各章的坐标句里，章题仍用论文标题。
+速查表是「章与 partinfo 互指」的锚：每篇精读章一格。讲方法的各章与应用篇分列两张表；应用篇按收入本 part 的先后编号（Application 1、2……），编号出现在目录、页眉、本表与各章的坐标句里，章题仍用论文标题。
 
 \begin{table}[htbp]
 \centering
@@ -103,7 +106,19 @@
 \chref{ch:burke-hsiang-miguel-2015} & Global Non-Linear Effect of Temperature on Economic Production（Nature 2015） & 温度与经济产出在全球国家面板上是否非线性？样本期内的变暖是否带来了 adaptation？ & 166 国 1960--2010 增长率面板，二次温度项（country 与 year fixed effects、国家二次趋势；panel line 第二站的旗舰应用） & 全球温度—产出响应在 13~$^\circ$C 处最优的非线性证据；「样本期内未见 adaptation」的判断引发后续 adaptation 检验 \\
 \chref{ch:hsiang-2016} & Climate Econometrics（ARRE 2016） & weather 回归何时能识别 climate 效应？三种 research designs 如何取舍？ & 方法综述：正式化 weather／climate，把 cross-section、time-series、long differences 三种设计放进同一框架 & marginal treatment comparability、frequency-identification tradeoff；$\hat\beta_{CS}=\hat\beta_{LD}=\hat\beta_{TS}$ 部分检验（玉米单产应用）；边际处 weather 效应等于 climate 效应的正式结果 \\
 \chref{ch:merel-gammans-2021} & Climate Econometrics: Can the Panel Approach Account for Long-Run Adaptation?（AJAE 2021） & nonlinear fixed effects 面板（忽略 penalty term 的二次设定）估计到的系数，在多大程度上能当作 long-run climate response 来读？ & 在 McIntosh 与 Schlenker（2006）框架上做 asymptotic bias 分解（固定 location 数、大 $T$）；climate penalty 增广回归同时估计 long-run 与 short-run response（panel line 第三站） & 线性情形偏差由条件于 location 的 weather skewness 驱动、可正可负；无 skewness 时面板系数是 short-run 与 long-run response 的 convex combination；空间大面板的温度系数已主要反映 long-run response（降水不然） \\
-\chref{ch:da-et-al-2024}（Application 1） & Climate Change and Winter Wheat Yields: The Roles of Freezing Days and Long-Run Adaptations（ERAE 2024） & 中国冬小麦的 climate 影响评估是否必须分季节并纳入 freezing？climate penalty model 能否用于区分 short-run 与 long-run 影响？ & 黄淮海 352 县 1981--2015 面板；按季节由数据选阈值构造 degree-days；对两个变量加 penalty term（panel line 第三站的应用） & freezing 变量决定 projection 的符号；penalty term 全部加入时出现反常符号的实例；long differences 与面板之差可能低估 adaptation 的论点 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{1.4cm}p{2.8cm}p{3.0cm}p{2.7cm}p{3.2cm}@{}}
+\toprule
+章 & 论文 & 回答的问题 & 方法 & 给领域留下了什么 \\
+\midrule
+\chref{ch:da-et-al-2024}（Application 1） & Climate Change and Winter Wheat Yields: The Roles of Freezing Days and Long-Run Adaptations（ERAE 2024） & 中国冬小麦的 climate 影响评估是否必须分季节并纳入 freezing？climate penalty model 能否用于区分 short-run 与 long-run 影响？ & 黄淮海 352 县 1981--2015 面板；按季节由数据选阈值构造 degree-days；对两个变量加 penalty term（panel line 第三站的应用） & freezing 变量在多数情景下决定 projection 的符号（以二次时间趋势为条件）；penalty term 全部加入时出现反常符号的实例；long differences 与面板之差可能低估 adaptation 的论点 \\
+\chref{ch:wen-et-al-2026}（Application 2） & Climate Change and Perennial Crop Production: Evidence of Yield Impact and Adaptation in California（AJAE 2026） & 变暖对多年生作物的影响是否因 phenological phase 而异？不能逐年更换的作物有没有 long-run adaptation？ & 加州四种作物 1971--2019 县级面板；按 phase 聚合 weather，另用 grid search 选窗口；移动的 20 年 climate；全部变量加 penalty term（panel line 第三站的应用） & 多数 phase 未检出 adaptation；高维 penalty term 的取舍与由多个系数组成的效应如何推断，两个问题的实例 \\
 \bottomrule
 \end{tabular}
 \end{table}

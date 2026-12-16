@@ -4,10 +4,12 @@
 % 原文出处: doi:10.1093/erae/jbae015（所据版本：期刊已刊版，European Review of
 %          Agricultural Economics 51(3): 815--843；本仓 papers/01_methods/ 下
 %          2024-ERAE-*.pdf 为团队正典，本章页码引注均指该版）
-% 版本注记: 论文的 Appendix A1（climate penalty 模型的数学说明）、A2（climate 趋势
-%          份额的计算）、A3（robustness check 细节）与 Supplementary Tables/Figures
-%          属期刊网站的在线补充材料，本仓未收；正文凡涉及处只转述已刊正文的说法，
-%          并标「待补」。
+% 版本注记: 论文的 Appendix A1（climate penalty 模型的推导）、A2（climate 趋势
+%          份额的计算）、A3（robustness check 细节）与 Table A1--A10、Figure A1--A3
+%          属期刊网站的在线补充材料，2026-12-16 补读并回填，所据为本仓
+%          papers/01_methods/jbae015_supp/SI20240203.docx（封面日期 2024 年 1 月）。
+%          该文件没有页码，按附录节号与表图号引注；式 (1)--(3) 是 MathType 对象，
+%          复制文本时会丢失，须看原件。
 % 体例注记: 正文中的 terms/expressions 一律用英文原词，定义处随文给中文对照并登记
 %          英文 \index；按「先 identification 再反推 assumption」组织模型一节。
 % 建档/更新日期由章首 \chdate 渲染（grep: chdate）
@@ -24,15 +26,15 @@
 \label{ch:da-et-al-2024}
 % 章题过长，页眉用短题（preamble 的 \chaptermark 经 \markboth 排页眉）
 \chaptermark{Application 1：Climate Change and Winter Wheat Yields（Da et al.，2024）}
-\chdate{2026-11-11}{2026-11-19}
+\chdate{2026-11-11}{2026-12-16}
 
 \section{这篇论文在说什么}
 
 一句话概括：论文在中国黄淮海冬小麦主产区的县级面板上，先按季节（Fall、Winter、Spring）用数据选定温度阈值、构造 season-specific 的 degree-days 变量，再用 \chref{ch:merel-gammans-2021} 的 climate penalty model 在同一回归里分出 long-run 与 short-run response。它给出两条结论，摘要原句是：``We find that Spring freezing days are critical as we estimate small yield gains when considering a reduction in the number of freezing days (induced by global warming), as opposed to large yield losses when such effects are omitted. We also find substantial influences of adaptation effects that could reverse the sign of climate change impacts''\citep[第~815 页]{da2024climate}。
 
-它在 partinfo 里的坐标：本 part 的 Application 1，即方法线 panel line 第三站 climate penalty approach 的第一篇应用（\chref{ch:info-climate-change-adaptation}）。\chref{ch:merel-gammans-2021} 讲的是这套设定为什么成立，本章看它搬到一个新的作物、新的国家之后，变量怎么构造、哪些 penalty term 留得住、估计结果怎么用于 projection。精读它的理由有两条：其一，它把「测度」的分量摆得很重，同一批数据只因是否纳入 freezing 变量，projection 的符号就相反；其二，它如实报告了 penalty term 全部加入后出现的反常符号，这是照搬 climate penalty model 时最容易遇到的情形。
+它在 partinfo 里的坐标：本 part 的 Application 1，即方法线 panel line 第三站 climate penalty approach 的第一篇应用（\chref{ch:info-climate-change-adaptation}）。\chref{ch:merel-gammans-2021} 讲的是这套设定为什么成立，本章看它搬到一个新的作物、新的国家之后，变量怎么构造、哪些 penalty term 留得住、估计结果怎么用于 projection。精读它的理由有两条：其一，它把「测度」的分量摆得很重，同一批数据只因是否纳入 freezing 变量，多数情景下 projection 的符号就相反（这一结果的条件见易错点~\ref{pit:da-yearfe}）；其二，它如实报告了 penalty term 全部加入后出现的反常符号，这是照搬 climate penalty model 时最容易遇到的情形。
 
-骨架表（所据版本：ERAE 51(3) 已刊版；页码为期刊页码）：
+骨架表（所据版本：ERAE 51(3) 已刊版；页码为期刊页码。在线补充材料为 2024 年 1 月版，原件没有页码，本章按附录节号与表图号引注）：
 
 \begin{table}[htbp]
 \centering\small
@@ -46,7 +48,7 @@ Abstract、1 Introduction & 815--818 & 两个问题（季节性、long-run adapt
 4 The estimation model & 823--827 & 4.1 conventional fixed effects 面板（式 (1)）；4.2 climate penalty model（式 (2)(3)）与 stationarity 条件 \\
 5 Empirical results & 827--836 & 5.1 conventional 估计（Figure~2、Table~2 第 1 列）；5.2 样本外比较与 robustness check；5.3 penalty 设定（Table~2 第 2、3 列）；5.4、5.5 projection（Figure~4、5） \\
 6 Conclusion & 836--837 & 结论与三条局限 \\
-Appendix A1--A3（在线补充材料） & 本仓未收 & penalty 模型的数学说明、climate 趋势份额、robustness check 细节 \\
+Appendix A1--A3（在线补充材料） & 无页码 & penalty 模型的推导；climate 趋势份额；robustness check 细节；Table~A1--A10 与 Figure~A1--A3 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -71,13 +73,39 @@ Appendix A1--A3（在线补充材料） & 本仓未收 & penalty 模型的数学
 
 温度与降水各有一个来源（第~819--820 页）。温度用 China Meteorological Data Service Center（CMDC）的逐日最低、最高温度，原始数据是 $0.5^\circ\times0.5^\circ$ 格点；县级值按格点落在县内的面积加权平均。论文再用 R 包 chillR 的 \texttt{stack\_hourly\_temps} 函数把县级逐日最低、最高温度插值成逐小时温度（第~819 页脚注~3），由逐小时温度构造 degree-days：``when using a threshold of 25$^\circ$C, then 1 h of 30$^\circ$C temperature contributes to 5 degree-hours, which we convert to degree-days by dividing it by 24''\citep[第~819 页]{da2024climate}。降水用 China Meteorological Forcing Dataset 的月度数据（$0.5^\circ\times0.5^\circ$ 格点），同法聚合到县，再按 Fall、Winter、Spring 三季加总（第~820 页）。
 
-两处口径选择论文作了交代。第一，处理顺序是先空间聚合（格点到县）、后时间插值（逐日到逐小时），与 Schlenker 与 Roberts（2009）建议的顺序相反；论文称在格点分辨率不粗的情形下顺序影响不大，并报告换序重做后结果几乎相同（第~820 页，Supplementary Table A6，本仓未收）。第二，温度以 degree-days 而非 temperature bins 或样条进入模型。论文承认近期文献更偏好后两者，给出的三条理由是（第~820 页）：研究目的在于突出季节性影响与识别 long-run adaptation，不在于追求最高的预测力；样本量有限，高度灵活的设定结果会很敏感；climate penalty model 能否与 bins、样条设定配合尚不清楚，原句是 ``whether the model works with temperature bin and spline specifications is not immediately clear''\citep[第~820 页]{da2024climate}。
+两处口径选择论文作了交代。第一，处理顺序是先空间聚合（格点到县）、后时间插值（逐日到逐小时），与 Schlenker 与 Roberts（2009）建议的顺序相反；论文称在格点分辨率不粗的情形下顺序影响不大，并报告换序重做后结果几乎相同（第~820 页）。在线补充材料 Table~A6 第 (2) 列可以核对：换序后 $\mathrm{DDhigh\_fall}$ 的系数是 $-0.121$（主设定 $-0.114$），$\mathrm{Frez\_spring}$ 是 $-0.117$（主设定 $-0.113$）。第二，温度以 degree-days 而非 temperature bins 或样条进入模型。论文承认近期文献更偏好后两者，给出的三条理由是（第~820 页）：研究目的在于突出季节性影响与识别 long-run adaptation，不在于追求最高的预测力；样本量有限，高度灵活的设定结果会很敏感；climate penalty model 能否与 bins、样条设定配合尚不清楚，原句是 ``whether the model works with temperature bin and spline specifications is not immediately clear''\citep[第~820 页]{da2024climate}。
 
 Figure~1（第~821 页）报告 1981--2015 年的历史趋势：三季温度都呈上升趋势，Winter 与 Spring 尤为明显；降水年际波动大，没有显著趋势（第~820 页）。温度有趋势这一点直接关系到 climate penalty model 的 stationarity 条件，见下文「模型设定与识别策略」一节。
+
+表~\ref{tab:da-stats} 摘自在线补充材料 Table~A1，变量定义见下一节。两个关键变量 $\mathrm{DDhigh\_fall}$ 与 $\mathrm{Frez\_spring}$ 都以 0 为下界，均值很小而最大值很大，后文多处要用到这一点。
+
+\begin{table}[htbp]
+\centering\small
+\caption{关键变量的描述统计（Da 等（2024）在线补充材料 Table~A1 摘录）。degree-days 变量以 10 degree-days 为单位；末两列是同名变量改用日均温度构造时的均值与最大值。}
+\label{tab:da-stats}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{主设定（逐小时温度）} & \multicolumn{2}{c}{日均温度} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+ & 均值 & 标准差 & 最小值 & 最大值 & 均值 & 最大值 \\
+\midrule
+单产（吨／公顷） & 4.7 & 1.7 & 0.01 & 9.5 & & \\
+$\mathrm{DDlow\_fall}$ & 66.7 & 8.1 & 23.3 & 88.6 & 49.9 & 74.8 \\
+$\mathrm{DDhigh\_fall}$ & 0.4 & 0.5 & 0 & 2.5 & 0.01 & 0.9 \\
+$\mathrm{Frez\_spring}$ & 0.3 & 0.5 & 0 & 7.9 & 0.1 & 6.7 \\
+$\mathrm{DDhigh\_spring}$ & 0.3 & 0.3 & 0 & 2.2 & 0.002 & 0.35 \\
+$\mathrm{Prec\_fall}$（mm） & 62.0 & 47.9 & 0.002 & 343.4 & & \\
+$\mathrm{Prec\_winter}$（mm） & 43.5 & 37.2 & 0.002 & 321.5 & & \\
+$\mathrm{Prec\_spring}$（mm） & 124.3 & 66.2 & 9.0 & 483.3 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{pitfall}[变量单位：10 degree-days 与 100 mm]
 \label{pit:da-units}
 读 Table~2 的系数之前先确认单位。degree-days 变量以 10 degree-days 为单位（第~822 页的描述统计注明 ``in the unit of 10 degree-days''\citep[第~822 页]{da2024climate}），降水以 100~mm 为单位（Table~2 表注，第~829 页）。因此系数 $-0.114$ 的读法是「多 10 个 degree-days，对数单产下降 0.114」，不是「多 1 个 degree-day」。另一处口径差异同样影响跨研究比较：由逐小时温度构造的 degree-days 明显大于由日均温度构造的同名变量。以 Fall 高于上阈值的 degree-days 为例，逐小时口径的最大值与均值分别是 2.5 与 0.5（单位为 10 degree-days），日均温度口径只有 0.9 与 0.01（第~822--823 页）。日均温度把一天之内短暂越过阈值的高温小时平均掉了，所以两种口径下的系数不能直接比较大小。
+
+正文与在线补充材料有两处描述统计不一致，论文没有说明原因：$\mathrm{DDhigh\_fall}$ 的均值，正文作 0.5（第~822 页），Table~A1 作 0.4；Spring 平均降水，正文作 159.1~mm（第~828 页），Table~A1 作 124.3~mm。本章算例沿用正文的 0.5，引用这两个均值时应注明出处。
 \end{pitfall}
 
 \section{温度阈值的估计}
@@ -102,7 +130,7 @@ Figure~1（第~821 页）报告 1981--2015 年的历史趋势：三季温度都�
 \end{align*}
 逐小时相加可得 $\mathrm{DDlow}+\mathrm{DDmed}+\mathrm{DDhigh}-\mathrm{Frez}=\tfrac{1}{24}\sum_h T_h$，即该季节的日均温度之和。它随县、随年变化，不是常数，所以四个变量可以同时进入回归。拿 Fall 的阈值（17 与 24\,$^\circ$C）验算一个小时：$T_h=30\,^\circ$C 时四项分别贡献 0、17、7、6 度小时，$17+7+6-0=30$。
 
-两点说明。第一，论文第~822 页描述这些变量时用了「天数」（the number of days、the count of days）的说法，与第~819、825 页的 degree-days 定义不一致；本讲义按 degree-days 理解，依据是第~819 页的构造示例、第~825 页的变量定义与第~822 页以 10 degree-days 为单位的描述统计。第二，避免完全共线是 degree-days 的一个性质，但不是论文选择 degree-days 的理由；论文自述的三条理由见上节（第~820 页）。
+两点说明。第一，论文第~822 页描述这些变量时用了「天数」（the number of days、the count of days）的说法，与第~819、825 页的 degree-days 定义不一致；本讲义按 degree-days 理解，依据是第~819 页的构造示例、第~825 页的变量定义与第~822 页以 10 degree-days 为单位的描述统计。在线补充材料 Table~A1 可以印证：$\mathrm{DDlow\_fall}$ 的均值是 66.7，即 667 个 degree-days，而 Fall 总共只有 61 天，这个数不可能是天数。第二，避免完全共线是 degree-days 的一个性质，但不是论文选择 degree-days 的理由；论文自述的三条理由见上节（第~820 页）。
 \end{intuition}
 
 \textbf{Step 3：遍历阈值组合。}候选阈值从 1\,$^\circ$C 取到该季节观测到的最高温度；对每个季节单独做单产回归，遍历全部阈值组合（1--2\,$^\circ$C、1--3\,$^\circ$C、1--4\,$^\circ$C……），``pick the one that exhibits the best fit (the highest $R^2$)''\citep[第~821 页]{da2024climate}。选出的阈值见 Table~1（第~823 页）：Fall 为 17 与 24\,$^\circ$C，Winter 为 $-5$ 与 8\,$^\circ$C，Spring 为 25 与 30\,$^\circ$C。论文补充了两条稳定性说明：三个季节联合回归得到的阈值与分季节回归一致（第~822 页脚注~5）；Tack、Barkley 与 Nalley（2015）对阈值位置附加的限制对结果没有影响（第~822 页脚注~4）。
@@ -110,9 +138,11 @@ Figure~1（第~821 页）报告 1981--2015 年的历史趋势：三季温度都�
 这组阈值与 Tack、Barkley 与 Nalley（2015）在美国 Kansas 得到的阈值（Fall 10--17\,$^\circ$C、Winter 5--10\,$^\circ$C、Spring 18--34\,$^\circ$C）差别不小。论文给出三个可能原因（第~822 页）：生育期起点不同（论文 10 月，Kansas 9 月）；研究区域更大、位置偏北、春季气温更温和；Winter 的阈值设置方式不同。
 
 \begin{pitfall}[best fit 的准则是 $R^2$，阈值与系数出自同一批数据]
-拟合准则在正文里写明了，是回归的 $R^2$（第~821、822 页各出现一次），不必到附录里找。正文没有写明的是遍历所用回归的完整设定（是否含 county fixed effects 与时间趋势、是否含降水项），只说 ``doing a yield estimation with variables for each season separately''\citep[第~822 页]{da2024climate}；需要复现时应查在线附录与复现材料（待补）。
+拟合准则在正文里写明了，是回归的 $R^2$（第~821、822 页各出现一次），不必到附录里找。正文没有写明的是遍历所用回归的完整设定（是否含 county fixed effects 与时间趋势、是否含降水项），只说 ``doing a yield estimation with variables for each season separately''\citep[第~822 页]{da2024climate}；在线补充材料也没有交代，既没有写出遍历所用的回归方程，也没有列出各备选组合的 $R^2$。仅凭论文与补充材料，无法复现阈值的选取。
 
-本讲义的评注：阈值是在同一批数据上按样本内 $R^2$ 选出来的，随后又用于 Table~2 的主回归，而 Table~2 的标准误没有计入阈值搜索这一步带来的不确定性。论文用两种办法缓解这一担忧：换用其他阈值重做（第~832 页，Supplementary Figures A1、A2，本仓未收）与样本外交叉验证（第~830 页，见「结果与解释」一节）。引用 Table~2 的显著性时应记得这一层。
+本讲义的评注：阈值是在同一批数据上按样本内 $R^2$ 选出来的，随后又用于 Table~2 的主回归，而 Table~2 的标准误没有计入阈值搜索这一步带来的不确定性。论文用两种办法缓解这一担忧：换用其他阈值重做（第~832 页）与样本外交叉验证（第~830 页，见「结果与解释」一节）。
+
+换阈值的具体做法见在线补充材料 Appendix A3，只有两项。一是把 Winter 的两个阈值（$-5$ 与 8\,$^\circ$C）换成 0 与 8\,$^\circ$C（Figure~A1）；二是把 Fall 高于 24\,$^\circ$C 的部分再分成 24--30\,$^\circ$C 与 30\,$^\circ$C 以上两段（Figure~A2），前一段的减产效应仍在，后一段的置信区间极宽、不显著。两项都没有移动 Fall 的 17 与 24\,$^\circ$C，也没有移动 Spring 的 25 与 30\,$^\circ$C，所以主要结果对这几个搜索所得阈值是否敏感，论文没有给出直接证据。$\mathrm{Frez\_spring}$ 不受这一问题影响：它以 0\,$^\circ$C 为界，这个界是事先给定的，不是搜索得到的。
 \end{pitfall}
 
 \section{模型设定与识别策略}
@@ -136,7 +166,7 @@ f_{\mathrm{fall}} ={}& \beta^{\mathrm{fall}}_1\,\mathrm{Frez\_fall}_{it} + \beta
 \end{align}
 Spring 与之同型（式 (1.c)），Winter 少一个 $\mathrm{Frez}$ 变量（式 (1.b)，第~825 页）。合计 17 个回归元：11 个 degree-days 变量、三季降水及其平方。每个 degree-days 变量线性进入，季节内的非线性由四段（Winter 三段）分段线性来承担；降水以二次型进入。
 
-这一设定里没有 year fixed effects，年际的共同变化只由二次时间趋势吸收。于是用来估计系数的 variation 是：各县的 weather 变量与对数单产相对于本县均值和共同二次趋势的偏离。某一年全区域同时受到的冲击若偏离这条平滑趋势（例如某年的价格或政策变化），不会被吸收。论文把换用其他时间效应的结果列为 robustness check（第~832 页，Supplementary Table A7，本仓未收）。
+这一设定里没有 year fixed effects，年际的共同变化只由二次时间趋势吸收。于是用来估计系数的 variation 是：各县的 weather 变量与对数单产相对于本县均值和共同二次趋势的偏离。某一年全区域同时受到的冲击若偏离这条平滑趋势（例如某年的价格或政策变化），不会被吸收。论文把换用其他时间效应的结果列为 robustness check（第~832 页，在线补充材料 Table~A7）。这一项的结果与主设定相差很大，见第~\ref{sec:da-robust} 小节。
 
 \subsection{Climate penalty model}
 
@@ -150,6 +180,13 @@ y_{it} = \alpha_i + \beta_1 x_{it} + \beta_2\,(x_{it}-\mu_i)^2 + \eps_{it},
 其中 $\mu_i$ 是县 $i$ 的 climate，取该 weather 变量在样本期内的均值；$(x_{it}-\mu_i)^2$ 是 climate penalty 变量，即当年 weather 实现与本地 climate 之差的平方（第~826 页；原文式 (2) 把 $\mu_i$ 印作 $u_i$，随后的文字说明用 $\mu_i$，本讲义统一写 $\mu_i$）。预期 $\beta_2<0$：给定当年的 weather 实现，climate 离它更近的县单产更高。
 
 与 \chref{ch:merel-gammans-2021} 对照，有两点要先分清。第一，记号不同：这里的 $\beta_2$ 是 penalty 系数，对应该章式~\ref{eq:cca-dgp} 里的 $\beta_3$；这里没有 $x_{it}^2$ 项。第二，式~\ref{eq:da-penalty} 因此是该章「线性 long-run effect」的情形（Mérel 与 Gammans 的式 (3)），long-run response 被设为 $x$ 的线性函数。
+
+在线补充材料 Appendix A1 补出了推导，思路与 \chref{ch:merel-gammans-2021} 相同，并写明更详细的讨论见 Mérel 与 Gammans（2021）。设农民的行动为 $\theta_i$，下标没有 $t$，表示行动不随逐年 weather 调整，只对本地 climate 响应；$w_i(\theta_i)$ 是行动 $\theta_i$ 所对准的 weather 值。产出写成（Appendix A1 式 (1)，系数记号随原文）
+\begin{equation}
+y_{it} = \alpha_i + \beta_1 x_{it} + \beta_2 x_{it}^2 + \beta_3\bigl(x_{it}-w_i(\theta_i)\bigr)^2 + \eps_{it}, \qquad \beta_3\le 0 .
+\label{eq:da-a1}
+\end{equation}
+long run 中行动可以逐步调整到 $w_i(\theta_i)=x_{it}$，penalty 为零，期望产出是 $\alpha_i+\beta_1x_i+\beta_2x_i^2$；short run 中行动仍对准本地 climate，$w_i(\theta_i)=\mu_i$，期望产出要再加上 $\beta_3(x_i-\mu_i)^2$（Appendix A1 式 (2)(3)）。对照可见，附录的设定含有 $x_{it}^2$，与该章式~\ref{eq:cca-dgp} 一致；正文的式 (2) 则相当于令附录中的 $\beta_2=0$。论文没有说明为什么省去这一项。degree-days 已经把温度的非线性拆成分段线性，再加平方项的必要性较小，这是本讲义推测的理由。
 
 系数的读法论文写得很直接：``In the long-run scenario when actions can be gradually adapted to changes in climate, the penalty term will be gone. Consequently, $\beta_1$ will be the long-run marginal response to climate, whereas the short-run response is the combination of the long-run response and the climate penalty term''\citep[第~826 页]{da2024climate}。把这句话摊开算一遍。在县甲，$\mathrm{DDhigh\_fall}$ 从多年均值 $\mu=0.5$ 升到 $x=1.5$（多出 10 个 degree-days）：
 
@@ -186,12 +223,16 @@ y_{it} = \alpha_i + \beta_1 x_{it} + \beta_2\,(x_{it}-\mu_i)^2 + \eps_{it},
 \begin{pitfall}[温度有趋势，为什么仍按 stationary climate 处理]
 Figure~1 显示三季温度都在上升（第~820--821 页），A1 看上去并不成立。论文的处理分两步（第~827 页）。先引 Mérel 与 Gammans（2021）的论点：只要 climate 趋势在各县 weather variation 中占的份额很小，variation 主要来自年际波动与横截面差异，climate penalty model 就近似按 stationary climate 的条件工作。再报告自己的计算：``trends in historical climate only account for 1 per cent to 5 per cent variation in locational weather variation''\citep[第~827 页]{da2024climate}。这一论点的来源见 \chref{ch:merel-gammans-2021} 对原文「Trends in Historical Climate」一节的讨论。
 
-份额的具体算法（对哪些变量、如何去趋势、1\% 到 5\% 分别对应哪个变量）写在论文的 Appendix A2，属在线补充材料，本仓未收，待补。本讲义的评注：正文报告的份额是「趋势占 weather variation 的比重」，它说明趋势对偏离平方的影响小，但没有直接检验 penalty 系数对去趋势与否是否敏感；读者若要搬用这一设定，宜把「先对 weather 变量去趋势再构造 penalty term」作为一项 robustness check。
+份额的算法见在线补充材料 Appendix A2，随 Mérel 与 Gammans（2021）：对同一个 weather 变量估计两个面板回归，第一个含 county fixed effects 与各县自己的线性趋势，第二个只含 county fixed effects；两者的 \index{residual sum of squares}residual sum of squares（RSS，残差平方和）之比，就是县内 variation 中来自逐年波动的份额，1 减去它是趋势的份额。Table~A9 报告了四个变量，逐年波动的份额是 $\mathrm{DDhigh\_fall}$ 0.959、$\mathrm{DDhigh\_spring}$ 0.958、$\mathrm{Prec\_spring}$ 0.965，而 $\mathrm{Frez\_spring}$ 只有 0.834。附录写明了这个例外（``except that for Frez\_spring which is 83.41\%''\citep[在线补充材料 Appendix A2]{da2024climate}），正文的「1\% 到 5\%」没有提到它。$\mathrm{Frez\_spring}$ 的趋势份额约为 17\%，而它正是主设定中加 penalty term 的两个变量之一。
+
+怎样判断一个份额算不算大？本讲义的推算：即使 weather 完全没有趋势，给每个县拟合一条直线也会机械地降低 RSS。若县 $i$ 有 $T_i$ 个观测、各年 weather 相互独立且各县方差相同，RSS 之比的期望约为 $\sum_i(T_i-2)/\sum_i(T_i-1)$。代入 352 个县、8{,}867 个观测，得 $(8867-704)/(8867-352)=0.959$。前三个变量的份额与这个基准几乎相等，数据中看不出趋势；$\mathrm{Frez\_spring}$ 的 0.834 则明显低于基准，趋势是实在的。所以 A1 对 $\mathrm{DDhigh\_fall}$ 大体可以接受，对 $\mathrm{Frez\_spring}$ 则存疑。
+
+论文与补充材料都没有检验 penalty 系数对去趋势与否是否敏感。搬用这一设定时，宜把「先对 weather 变量去趋势，再构造 penalty term」作为一项 robustness check；\chref{ch:wen-et-al-2026} 用移动的 20 年均值代表 climate，是另一种处理办法。
 \end{pitfall}
 
 \textbf{A2（strict exogeneity）。}给定 county fixed effects 与时间趋势，各年的 weather 实现与误差项不相关。这是 \chref{ch:deschenes-greenstone-2007} 以来 panel approach 的共同前提；论文没有 year fixed effects，这条前提还要求偏离二次趋势的年度共同冲击与 weather 不相关。若不成立，$\beta_1$ 与 $\beta_2$ 都会吸收这些冲击的影响。
 
-\textbf{A3（函数形式）。}long-run response 对每个 degree-days 变量是线性的；penalty 是偏离的二次函数，正负偏离同等对待，且最低点恰在县均值 $\mu_i$。这是式~\ref{eq:da-penalty} 的设定本身。若真实的 long-run response 有曲率而回归里没有 $x^2$ 项，这部分曲率会被 penalty term 部分吸收，$\beta_2$ 就不再只度量 adaptation。\chref{ch:merel-gammans-2021} 的易错点~\ref{pit:cca-mu} 讨论的两条限制（只看距离不看方向、均值未必是 adaptation 对准的基准）在这里同样适用，对 $\mathrm{Frez\_spring}$ 这类以 0 为下界、分布不对称的变量尤其值得留意。
+\textbf{A3（函数形式）。}long-run response 对每个 degree-days 变量是线性的；penalty 是偏离的二次函数，正负偏离同等对待，且最低点恰在县均值 $\mu_i$。这是式~\ref{eq:da-penalty} 的设定本身。若真实的 long-run response 有曲率而回归里没有 $x^2$ 项，这部分曲率会被 penalty term 部分吸收，$\beta_2$ 就不再只度量 adaptation。\chref{ch:merel-gammans-2021} 的易错点~\ref{pit:cca-mu} 讨论的两条限制（只看距离不看方向、均值未必是 adaptation 对准的基准）在这里同样适用，对 $\mathrm{Frez\_spring}$ 这类以 0 为下界、分布不对称的变量尤其值得留意。它的全样本均值是 0.3、标准差是 0.5，最大值却是 7.9（表~\ref{tab:da-stats}）。偏离取平方之后，少数极端观测对 $\beta_2$ 的影响很大。按 Table~2 第 2 列的系数，一个均值为 0.3 的县遇到 7.9 的年份，对数单产的变化是 $-0.088\times7.6-0.029\times7.6^2=-2.34$，约合减产 90\%（本讲义推算）。论文没有报告剔除极端观测后的 penalty 系数。
 
 \section{结果与解释}
 
@@ -227,7 +268,7 @@ $\mathrm{Prec\_spring\_penalty}$ & & & $-0.019^{*}$ (0.010) \\
 
 Spring 的高温（高于 30\,$^\circ$C）没有显著的减产效应（$-0.015$，标准误 0.030），这与 Tack、Barkley 与 Nalley（2015）发现春季高温减产最大的结论相反。论文列出的可能解释有：地理条件、品种、生育期与管理方式的差异；高温出现的频率不同（高于 34\,$^\circ$C 的温度在 Tack 等的样本里出现于 75\% 以上的观测，在论文样本里只出现于 39\% 的观测）；以及灌溉可能使 Spring 高温的估计有偏，论文没有分作物的灌溉数据，只能用 robustness check 间接处理（第~828 页）。
 
-降水呈倒 U 形（第~828--829 页）：转折点在 Fall 为 134.6~mm、Spring 为 188.3~mm，而两季的平均降水分别是 62.0~mm 与 159.1~mm，Fall 明显缺水，Spring 次之。转折点可以由 Table~2 验算：Fall 的一次项与二次项系数是 0.070 与 $-0.026$（单位 100~mm），$0.070/(2\times0.026)=1.346$，即 134.6~mm。
+降水呈倒 U 形（第~828--829 页）：转折点在 Fall 为 134.6~mm、Spring 为 188.3~mm，而两季的平均降水分别是 62.0~mm 与 159.1~mm（后者在 Table~A1 中为 124.3~mm），Fall 明显缺水，Spring 次之。转折点可以由 Table~2 验算：Fall 的一次项与二次项系数是 0.070 与 $-0.026$（单位 100~mm），$0.070/(2\times0.026)=1.346$，即 134.6~mm。
 
 这些系数该当作什么来读？论文在两处有两种说法。讨论模型时说 fixed effects 面板 ``tend to reflect the effects of short-run weather shocks (year-to-year weather fluctuations) on the outcomes''\citep[第~823 页]{da2024climate}；总结结果时说 ``conventional fixed effects panel models tend to reveal climatic effects that lie between short-run and long-run estimates identified from the climate penalty model, although this finding is more evident in scenarios with higher temperature increases''\citep[第~818 页]{da2024climate}。本讲义的评注：按 \chref{ch:merel-gammans-2021} 的偏差分解，后一种说法更准确，而且可以说得更具体。若 DGP 是式~\ref{eq:da-penalty}，漏掉 penalty term 的线性面板系数收敛到 long-run marginal effect $\beta_1$ 加一项偏差，偏差等于 $\beta_2$ 乘以各县 weather 三阶中心矩之和与方差之和的比（该章式~\ref{eq:cca-biaslinear}）。也就是说，第 1 列的系数应读作「带偏差的 long-run marginal effect」：它瞄准的是 $\beta_1$，而不是某个 short-run 效应；weather 分布对称时偏差为零，右偏且 $\beta_2<0$ 时系数比 $\beta_1$ 更负。第 2 列正好可以对照这一点。
 
@@ -237,7 +278,7 @@ Spring 的高温（高于 30\,$^\circ$C）没有显著的减产效应（$-0.015$
 
 把县甲的例子跟到底。县甲 $\mathrm{DDhigh\_fall}$ 的多年均值是 0.5，某年实现为 1.5。按第 2 列的系数（以下为本讲义推算）：long-run 部分是 $-0.070\times1=-0.070$，penalty 是 $-0.065\times1^2=-0.065$，这一年相对正常年份的对数单产变化是 $-0.135$，约合 $-12.6\%$。另设县乙的多年均值就是 1.5，同样的 weather 对县乙没有 penalty；两县在这一年因 adaptation 状态不同而产生的差距是 0.065 个对数点。再看偏离的大小如何改变结论：若县甲只偏离 0.5 个单位，penalty 是 $-0.065\times0.25=-0.016$，只有 long-run 部分 $-0.035$ 的一半不到；偏离 2 个单位时 penalty 是 $-0.26$，已超过 long-run 部分 $-0.14$。penalty 随偏离的平方增长，这一点在下文的 projection 里起决定作用。
 
-第 1 列的 $-0.114$ 落在 long-run 的 $-0.070$ 与「偏离 1 个单位时的 short-run 变化」$-0.135$ 之间，方向上与上一小节的读法一致：$\beta_2<0$，而 $\mathrm{DDhigh\_fall}$ 以 0 为下界、均值 0.5、最大值 2.5（第~822 页），县内分布很可能右偏，偏差为负。这只是方向上的对照（本讲义的引申）：论文没有报告县内 weather 分布的 skewness，回归里还有其他 16 个回归元，单变量的偏差公式不能用来精确还原 $-0.114$。
+第 1 列的 $-0.114$ 落在 long-run 的 $-0.070$ 与「偏离 1 个单位时的 short-run 变化」$-0.135$ 之间，方向上与上一小节的读法一致：$\beta_2<0$，而 $\mathrm{DDhigh\_fall}$ 以 0 为下界、均值 0.5、最大值 2.5（第~822 页），标准差 0.5（Table~A1），最大值距均值约 4 个标准差，最小值只差 1 个，县内分布很可能也右偏，偏差为负。这只是方向上的对照（本讲义的引申）：论文与补充材料只报告了全样本的描述统计，没有报告县内 weather 分布的 skewness，回归里还有其他 16 个回归元，单变量的偏差公式不能用来精确还原 $-0.114$。
 
 \textbf{第 3 列。}对全部 climate 变量加 penalty term 后出现了反常结果。论文指出：新增的 penalty 系数大多不显著，而 ``two out of three precipitation penalty coefficients are positive, implying that if a location has a normal climate far from a given weather realisation, it systematically performs better under that weather, which seems counterintuitive''\citep[第~832 页]{da2024climate}。论文的解释是回归元多且相关带来的问题：降水的二次项与二次的 penalty term 容易共线，样本中降水的横截面 variation 较小时尤其如此（第~832 页）。据此论文在 projection 中只用第 2 列的估计，并明说用全部 penalty term 做 projection 不可靠（第~832 页）。
 
@@ -246,23 +287,72 @@ Spring 的高温（高于 30\,$^\circ$C）没有显著的减产效应（$-0.015$
 本讲义的评注，另有两处读表时可见而论文正文没有讨论的地方。其一，第 3 列的反常符号不限于降水：$\mathrm{DDhigh\_spring\_penalty}$ 为 0.116 且在 1\% 水平显著（表~\ref{tab:da-table2}），同样是「climate 离当年 weather 越远、单产越高」的方向。其二，第 3 列 $\mathrm{Prec\_spring}$ 平方项与 $\mathrm{Prec\_spring\_penalty}$ 的系数和标准误在表中完全相同（均为 $-0.019$，标准误 0.010，第~829 页）。两者都提示第 3 列不宜逐项解读。由此带来一个引用时要交代的事实：主设定保留的两个 penalty term，正是符号符合预期的两个；论文的选取理由是这两个变量减产效应最大、最值得考察 adaptation（第~832 页）。
 
 \subsection{Robustness check}
+\label{sec:da-robust}
 
 \textbf{样本外交叉验证（第~829--830 页，Figure~3）。}论文把自己的温度设定与四种常见设定比较：全生育期均温与总降水的二次型（Simple tavg）、分季节均温与降水的二次型（Seasonal tavg）、以 0\,$^\circ$C 为阈值的全生育期 degree-days（Simple dd）、以 0\,$^\circ$C 为阈值的分季节 degree-days（Seasonal dd）。做法是从 35 年中随机抽 28 年估计模型，预测其余 7 年的单产，以 RMSE 为准则，重复 1{,}000 次取平均；按年而不是按观测抽样，是因为同一年内各县单产空间相关（第~830 页脚注~8）。结果是论文的设定 RMSE 最低，但作者自己加了限定：``although the margins are small for certain cases''\citep[第~830 页]{da2024climate}。一处小的不一致：原文称留出的 7 年占样本的 15\%，按 $7/35$ 计算应为 20\%（本讲义的评注）。
 
-\textbf{其余各组（第~830--832 页；结果表均在在线附录，本仓未收，以下只转述正文的结论）。}其一，灌溉：加入灌溉变量（有效灌溉面积与总播种面积之比）、剔除文献认定的高强度灌溉地区，climate 变量的估计几乎不变，Spring 高温仍不显著；论文同时承认不能完全排除灌溉的混淆（第~831 页）。其二，霜冻与积雪：仿 Schmitt 等（2022）构造 black frost 变量并加入积雪深度，degree-days 与降水的估计保持一致；主分析不用积雪变量的原因之一是样本中 Winter 与早春分别有近 95\% 与 98\% 的观测积雪深度为 0（第~831 页）。其三，加入风速、比湿、短波与长波辐射，degree-days 与降水的效应没有显著变化（第~831 页）。其四，换阈值、扩大地理范围、换时间效应、换标准误，论文称结果稳健（第~832 页）。
+\textbf{在线补充材料的各组检验（第~830--832 页；Appendix A3）。}表~\ref{tab:da-robust} 把两个关键变量在各设定下的系数排在一起。先说明一个范围：补充材料的各张表都没有 penalty term，检验的是第 1 列的 conventional 面板。第 2 列的 penalty 系数在这些设定下是否稳定，论文没有报告。
+
+\begin{table}[htbp]
+\centering\small
+\caption{两个关键变量在各 robustness check 下的系数（据 Da 等（2024）在线补充材料 Table~A2、A4--A7 整理，首行即正文 Table~2 第 1 列）。被解释变量为对数单产，degree-days 变量以 10 degree-days 为单位，括号内为标准误；$^{*}p<0.1$，$^{**}p<0.05$，$^{***}p<0.01$。}
+\label{tab:da-robust}
+\begin{tabular}{@{}p{5.0cm}lllr@{}}
+\toprule
+设定 & 出处 & $\mathrm{DDhigh\_fall}$ & $\mathrm{Frez\_spring}$ & 观测数 \\
+\midrule
+主设定 & Table~2 (1) & $-0.114^{***}$ (0.027) & $-0.113^{***}$ (0.021) & 8{,}867 \\
+\midrule
+加入灌溉变量 & A2 (2) & $-0.103^{***}$ (0.021) & $-0.127^{***}$ (0.022) & 7{,}938 \\
+只留小麦与玉米面积过半的县 & A2 (3) & $-0.103^{***}$ (0.024) & $-0.127^{***}$ (0.023) & 6{,}608 \\
+只留小麦面积过半的县 & A2 (5) & $-0.047$ (0.045) & $-0.171^{***}$ (0.043) & 1{,}555 \\
+剔除高强度灌溉地区 & A2 (7) & $-0.192^{***}$ (0.031) & $-0.164^{***}$ (0.024) & 4{,}594 \\
+\midrule
+换用 black frost，加积雪深度 & A4 (4) & $-0.092^{***}$ (0.022) & （被替换） & 8{,}867 \\
+加入风速、比湿与两种辐射 & A5 (5) & $-0.101^{***}$ (0.021) & $-0.109^{***}$ (0.020) & 8{,}867 \\
+扩大到七省市 & A6 (1) & $-0.103^{***}$ (0.019) & $-0.116^{***}$ (0.014) & 11{,}893 \\
+先插值、后聚合 & A6 (2) & $-0.121^{***}$ (0.022) & $-0.117^{***}$ (0.015) & 8{,}867 \\
+\midrule
+各省自己的时间趋势 & A7 (2) & $-0.103^{***}$ (0.021) & $-0.128^{***}$ (0.021) & 8{,}867 \\
+year fixed effects & A7 (1) & $-0.050^{**}$ (0.021) & $-0.001$ (0.017) & 8{,}867 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{灌溉。}灌溉变量是有效灌溉面积与总播种面积之比。它的系数是 0.065（标准误 0.023，Table~A2 第 (2) 列），即从完全不灌溉到全部灌溉，单产约高 6.5\%；加入后 climate 变量的系数变化很小，Spring 高温仍不显著。剔除河北南部与河南北部、东部的高强度灌溉地区后，两个关键系数的绝对值分别增大约七成与四成半，附录的说法是 ``slightly larger''\citep[在线补充材料 Appendix A3]{da2024climate}，归因于留下的南方各县气候更暖。论文同时承认不能完全排除灌溉的混淆（第~831 页）。
+
+\textbf{霜冻与积雪。}\index{black frost}black frost（黑霜）变量仿 Schmitt 等（2022）构造：在关键生育阶段，只累积日最低温度低于样本第 1 百分位、且积雪不足 5~cm 的日子（第~831 页）。用它替换 $\mathrm{DDlow\_winter}$ 与 $\mathrm{Frez\_spring}$ 后，Spring 与 Winter 的 black frost 系数都显著为负（$-0.015$ 与 $-0.005$，Table~A4 第 (4) 列），其余变量变化不大。在二次时间趋势的设定下，早春冻害减产的结论并不依赖 $\mathrm{Frez\_spring}$ 这一种构造方式。主分析不用积雪变量的原因之一，是样本中 Winter 与早春分别有近 95\% 与 98\% 的观测积雪深度为 0（第~831 页）。
+
+\textbf{其他 climate 变量与地理范围。}两个关键系数都稳定。例外在 Winter：加入 Winter 的风速、比湿与辐射之后，$\mathrm{DDhigh\_winter}$ 的系数由 $-0.019$ 变为 $-0.0004$，不再显著（Table~A5 第 (3) 列）。「冬季偏暖减产」一条在这项检验下不成立。
+
+\begin{pitfall}[换成 year fixed effects 后，Spring freezing 的系数变为零]
+\label{pit:da-yearfe}
+论文正文把换时间效应列在稳健的一组里（第~832 页）。Table~A7 第 (1) 列显示的情形不同：$\mathrm{Frez\_spring}$ 由 $-0.113$ 变为 $-0.001$，$\mathrm{DDhigh\_fall}$ 由 $-0.114$ 变为 $-0.050$，$\mathrm{DDmed\_spring}$ 由显著的 0.037 变为不显著的 $-0.019$。
+
+附录承认损失了不少显著性，解释是 year fixed effects 吸收了有用的 variation，使剩余数据的噪声更大。本讲义的评注：这一解释对应的是标准误变大，而 $\mathrm{Frez\_spring}$ 的标准误是 0.017，并不比主设定大（Conley 口径 0.021，按县 cluster 的口径 0.019），变化的是点估计。它的 95\% 置信区间是 $-0.034$ 到 0.032（本讲义推算），不包含 $-0.113$。
+
+两种解释都有可能，现有材料不足以区分。其一，主设定有偏：早春冻害若多在全区域同年发生，而那些年份另有共同的减产原因，二次趋势吸收不了，影响就会计入 $\mathrm{Frez\_spring}$ 的系数。其二，year fixed effects 的估计偏向零：去掉全区域共有的部分之后，剩下的县际差异较小，measurement error 的比重上升，即 \chref{ch:deschenes-greenstone-2007} 易错点~\ref{pit:dg-attenuation} 所说的 attenuation bias。值得注意的是，Table~A9 中趋势份额最大的也是 $\mathrm{Frez\_spring}$，它是最容易与时间效应混在一起的变量。
+
+引用时的写法：「Spring freezing 显著减产」以及由它得出的 projection，以二次时间趋势的设定为条件。论文没有报告 year fixed effects 下的 penalty 系数与 projection。
+\end{pitfall}
+
+\textbf{标准误。}Table~A8 比较三种标准误。按省 cluster 时最大，$\mathrm{Frez\_spring}$ 由 0.021 增至 0.047，仍标为 5\% 显著；$\mathrm{DDhigh\_fall}$ 不变，为 0.027。研究区域只有 5 个省，cluster 太少时正态近似不可靠。改用自由度为 4 的 $t$ 分布，$\mathrm{Frez\_spring}$ 的 $p$ 值约为 0.07，$\mathrm{DDhigh\_fall}$ 约为 0.01（本讲义推算）。
+
+读这些表还要留意两处出入（本讲义的评注）。其一，Table~A2 第 (1) 列标为主设定，温度变量的系数与标准误同正文 Table~2 第 1 列完全相同，观测数却是 7{,}938 而不是 8{,}867，调整后 $R^2$ 也不同（0.503 对 0.527）；它与第 (2) 列之差因此不宜全部归于灌溉变量。其二，Table~A4 与 A5 的表注写的是 Conley 标准误，但与主设定同样本的各列，标准误几乎都等于 Table~A8 中按县 cluster 的一列（$\mathrm{DDhigh\_fall}$ 为 0.021 或 0.022，而 Conley 口径是 0.027）。若这些列实际是按县 cluster，它们的显著性与主设定就不是同一口径。
 
 \subsection{Projection：freezing 变量与 adaptation 各自改变了什么}
+\label{sec:da-projection}
 
-论文的 5.4 与 5.5 两小节用同一套 projection 回答两个问题。口径如下（第~833 页）：五个 climate 模型（ACCESS-CM2、BCC-CSM2-MR、CMCC-ESM2、HadGEM3-GC31-LL、IPSL-CM6A-LR），两个情景（SSP245 与 SSP585），两个时段（2041--2060 与 2081--2100）；未来的月度温度与降水取自 WorldClim 的降尺度、偏差订正数据，先算相对 1970--2000 年模式历史值的变化，再把变化加到论文的逐小时温度与月度降水上，重新计算 climate 变量；生育期假定不变（10 月至次年 5 月）；系数用 Table~2 第 2 列的 long-run 估计。projection 主要只用 degree-days 变量，理由是降水的未来变化分歧更大，且文献显示降水在作物单产的 projection 中不如温度重要（第~833 页）。
+论文的 5.4 与 5.5 两小节用同一套 projection 回答两个问题。口径如下（第~833 页）：五个 climate 模型（ACCESS-CM2、BCC-CSM2-MR、CMCC-ESM2、HadGEM3-GC31-LL、IPSL-CM6A-LR），两个情景（SSP245 与 SSP585），两个时段（2041--2060 与 2081--2100）；未来的月度温度与降水取自 WorldClim 的降尺度、偏差订正数据，先算相对 1970--2000 年模式历史值的变化，再把变化加到论文的逐小时温度与月度降水上，重新计算 climate 变量；生育期假定不变（10 月至次年 5 月）；系数用 Table~2 第 2 列的 long-run 估计。projection 主要只用 degree-days 变量，理由是降水的未来变化分歧更大，且文献显示降水在作物单产的 projection 中不如温度重要（第~833 页）。在线补充材料 Figure~A3 给出计入降水的结果，各情景的单产只略微上移，不改变结论。
 
-\textbf{问题一：freezing 变量的作用（5.4 小节，Figure~4）。}变暖同时带来两件方向相反的事：Fall 的高温 degree-days 增加，Spring 的 freezing degree-days 减少。论文比较两套 projection：使用全部 degree-days 变量的，与去掉三个刻画低温的变量（$\mathrm{Frez\_fall}$、$\mathrm{DDlow\_winter}$、$\mathrm{Frez\_spring}$）的。以 SSP245、2041--2060 为例，不计 freezing 时平均减产 12.5\%，计入时反而略增产 2.3\%（第~833--834 页）；全部情景合起来，不计 freezing 时减产 12.5\% 到 48.2\%，计入时增产 1.9\% 到 2.5\%（第~817、837 页）。论文还把不计 freezing 的结果与既有研究对照：换算成每升温 1\,$^\circ$C 的口径后，论文是减产 3.5\% 到 7.1\%，Asseng 等（2015）用 30 个作物模拟模型得到的全球数字是 6\%，而那 30 个模型里只有 7 个利用了 freezing 信息（第~834 页及脚注~10）。
+\textbf{问题一：freezing 变量的作用（5.4 小节，Figure~4）。}变暖同时带来两件方向相反的事：Fall 的高温 degree-days 增加，Spring 的 freezing degree-days 减少。论文比较两套 projection：使用全部 degree-days 变量的，与去掉三个刻画低温的变量（$\mathrm{Frez\_fall}$、$\mathrm{DDlow\_winter}$、$\mathrm{Frez\_spring}$）的。以 SSP245、2041--2060 为例，不计 freezing 时平均减产 12.5\%，计入时反而略增产 2.3\%（第~833--834 页）；论文的总括是：不计 freezing 时减产 12.5\% 到 48.2\%，计入时增产 1.9\% 到 2.5\%（第~817、837 页）。后一个区间只覆盖四种情景中的三种：第~835 页的原话是 ``for most of the scenarios''\citep[第~835 页]{da2024climate}，而 Figure~4 显示，SSP585、2081--2100 一格即使计入 freezing 仍是减产，中位数约为 $-6\%$（本讲义读图）。在升温最大的情景下，freezing 减少带来的好处抵不过高温增加的损失，只是把减产从接近五成缩小到约 6\%。论文还把不计 freezing 的结果与既有研究对照：用各情景的年均升温幅度（在线补充材料 Table~A10：SSP245 与 SSP585 在 2041--2060 年为 3.04 与 3.46\,$^\circ$C，在 2081--2100 年为 4.57 与 6.79\,$^\circ$C）换算成每升温 1\,$^\circ$C 的口径后，论文是减产 3.5\% 到 7.1\%，Asseng 等（2015）用 30 个作物模拟模型得到的全球数字是 6\%，而那 30 个模型里只有 7 个利用了 freezing 信息（第~834 页及脚注~10）。
 
-\textbf{问题二：adaptation 的作用（5.5 小节，Figure~5）。}论文再用 short-run 估计做一套 projection，与 long-run 的对比，两者之差就是 adaptation effect：``Here we see that adaptation effects are substantial and can even reverse the sign''\citep[第~835 页]{da2024climate}。具体数字：long-run 口径下多数情景为小幅增产 1.9\% 到 2.5\%，short-run 口径下为减产 7.1\% 到 44.8\%（第~835 页）。用 conventional 面板系数做的 projection 大体落在两者之间，升温幅度越大的情景越明显；论文认为这呼应了 Mérel 与 Gammans（2021）「conventional 面板系数是 short-run 与 long-run response 的加权平均」的论点（第~835--836 页）。由此引出一条对 long differences 路线的评论：拿 long differences 估计与 conventional 面板估计之差当作 adaptation 的做法，``might underestimate the adaptation effects to a certain extent''\citep[第~836 页]{da2024climate}，因为被当作 short-run 基准的 conventional 估计本身已含 long-run 成分。
+\textbf{问题二：adaptation 的作用（5.5 小节，Figure~5）。}论文再用 short-run 估计做一套 projection，与 long-run 的对比，两者之差就是 adaptation effect：``Here we see that adaptation effects are substantial and can even reverse the sign''\citep[第~835 页]{da2024climate}。具体数字：long-run 口径下多数情景为小幅增产 1.9\% 到 2.5\%，short-run 口径下为减产 7.1\% 到 44.8\%（第~835 页）。按 Figure~5（第~836 页）读图，两种口径的差距集中在 2081--2100 年：在 2041--2060 年，short-run 的中位数只有约 $-1\%$ 到 $-3\%$，没有落在 7.1\% 到 44.8\% 之内，论文没有说明这一区间对应哪些情景。用 conventional 面板系数做的 projection 大体落在两者之间，升温幅度越大的情景越明显；论文认为这呼应了 Mérel 与 Gammans（2021）「conventional 面板系数是 short-run 与 long-run response 的加权平均」的论点（第~835--836 页）。由此引出一条对 long differences 路线的评论：拿 long differences 估计与 conventional 面板估计之差当作 adaptation 的做法，``might underestimate the adaptation effects to a certain extent''\citep[第~836 页]{da2024climate}，因为被当作 short-run 基准的 conventional 估计本身已含 long-run 成分。
 
 \begin{pitfall}[adaptation effect 的大小主要由二次 penalty 在大幅偏离处的取值决定]
-本讲义的评注。按式~\ref{eq:da-penalty}，long-run 与 short-run projection 之差就是 penalty term 在未来偏离处的取值 $\beta_2(x^{\text{未来}}-\mu_i)^2$。它随偏离的平方增长：上文县甲的例子里，偏离 1 个单位时 penalty 是 $-0.065$，偏离 2 个单位时是 $-0.26$。升温幅度大的情景下 short-run 减产很大、与 long-run 的差距也大，在很大程度上是二次函数形式的直接结果。而 $\beta_2$ 是由历史上各县对自身均值的年际偏离估计出来的，这些偏离的幅度远小于世纪末情景下的变化，projection 用到的是函数形式的外推。
+本讲义的评注。按式~\ref{eq:da-penalty}，long-run 与 short-run projection 之差就是 penalty term 在未来偏离处的取值 $\beta_2(x^{\text{未来}}-\mu_i)^2$。它随偏离的平方增长：上文县甲的例子里，偏离 1 个单位时 penalty 是 $-0.065$，偏离 2 个单位时是 $-0.26$。升温幅度大的情景下 short-run 减产很大、与 long-run 的差距也大，在很大程度上是二次函数形式的直接结果。而 $\beta_2$ 是由历史上各县对自身均值的年际偏离估计出来的。历史样本中 $\mathrm{DDhigh\_fall}$ 的标准差只有 0.5，最大值是 2.5（表~\ref{tab:da-stats}）；世纪末情景下的变化若超出这一范围，projection 用到的就是函数形式的外推。论文没有报告各情景下 $\mathrm{DDhigh\_fall}$ 与 $\mathrm{Frez\_spring}$ 的变化量，读者无法自行核对外推的程度。
 
-因此引用「adaptation 可以逆转影响的符号」这一结论时应同时交代三点：它依赖二次 penalty 在样本外大幅偏离处仍然成立；short-run projection 的具体算法（是否逐县按偏离计算、是否计入变率的变化）写在 Appendix A1，本仓未收，待补；论文自己也提醒，这样估计出来的 adaptation ``are always estimated from historical data and thus entail historical adaptive actions''\citep[第~836 页]{da2024climate}，未来的 adaptation 可能与历史不同。
+因此引用「adaptation 可以逆转影响的符号」这一结论时应同时交代三点：它依赖二次 penalty 在样本外大幅偏离处仍然成立；short-run projection 的具体算法没有写明，Appendix A1 只推导了模型，并说 adaptation 由 short-run 与 long-run projection 之差显示，没有交代偏离是逐年计算还是按多年均值计算，也没有交代 weather 变率的变化是否计入（\chref{ch:wen-et-al-2026} 的 projection 公式把它写了出来）；论文自己也提醒，这样估计出来的 adaptation ``are always estimated from historical data and thus entail historical adaptive actions''\citep[第~836 页]{da2024climate}，未来的 adaptation 可能与历史不同。
 \end{pitfall}
 
 \section{局限与批评}
@@ -271,11 +361,21 @@ Spring 的高温（高于 30\,$^\circ$C）没有显著的减产效应（$-0.015$
 
 后续文献的批评与发展本讲义未读，待补写。
 
-本讲义的评注（汇总前文各处）：其一，阈值由样本内 $R^2$ 选出后用于主回归，标准误未计入这一步；其二，主设定没有 year fixed effects，identification 依赖偏离二次趋势的年度共同冲击与 weather 不相关；其三，温度有上升趋势，stationary climate 靠「趋势份额 1\% 到 5\%」支撑，penalty 系数对去趋势是否敏感正文未报告；其四，penalty term 全部加入时出现多个反常符号，主设定保留的是符号符合预期的两个；其五，「adaptation 逆转符号」的量级依赖二次 penalty 的外推。这五条都不否定论文的两条主结论，但决定了它们能被引用到什么程度：freezing 变量改变 projection 符号这一条只依赖 long-run 系数与变量构造，比 adaptation 的量级那一条更稳固。
+本讲义的评注（汇总前文各处）：
+
+\begin{itemize}
+  \item \textbf{时间效应。}主设定没有 year fixed effects。加入之后 Spring freezing 的系数变为零，Fall 高温的系数减半（易错点~\ref{pit:da-yearfe}）。
+  \item \textbf{stationary climate。}「趋势份额 1\% 到 5\%」对 $\mathrm{Frez\_spring}$ 不成立，它的份额约为 17\%；penalty 系数对去趋势是否敏感，论文与补充材料都未报告。
+  \item \textbf{阈值。}由样本内 $R^2$ 选出后用于主回归，标准误未计入这一步；换阈值的检验没有涉及 Fall 与 Spring 的四个搜索所得阈值。
+  \item \textbf{penalty term 的取舍。}全部加入时出现多个反常符号，主设定保留的是符号符合预期的两个；补充材料的检验都不含 penalty term。
+  \item \textbf{外推。}「adaptation 逆转符号」的量级依赖二次 penalty 在大幅偏离处仍然成立。
+\end{itemize}
+
+这几条决定了各结论能被引用到什么程度。Fall 高温减产相对最稳固：除去只留小麦面积过半的县、样本缩到 1{,}555 个观测的一列，各设定下都显著为负，但量级在 5\% 到 19\% 之间。「计入 freezing 会改变 projection 的符号」不依赖 penalty 的外推，却依赖二次时间趋势的设定，而且只在四种情景中的三种成立。adaptation 的量级最不确定，它同时受 stationary climate、极端观测与二次外推三者影响。
 
 \section{在本领域脉络中的位置}
 
-论文回答的旧问题有两个：冬小麦的 climate 影响评估是否必须分季节并纳入 freezing（答案：是，否则 projection 的符号相反）；\chref{ch:merel-gammans-2021} 的 climate penalty model 能否搬到美国与法国之外的作物面板上（答案：可以，但只有两个 penalty term 得到符合预期的估计）。它用的路线：变量构造沿 Schlenker 与 Roberts（2009）及 Tack、Barkley 与 Nalley（2015）的 piecewise linear degree-days；估计框架是 Mérel 与 Gammans（2021）的线性 long-run 情形；identification 的前提上承 \chref{ch:deschenes-greenstone-2007} 的 panel approach。它留下的新问题：penalty term 在高维、相关的回归元下如何选取；bins 与样条设定下如何定义和估计 penalty（论文自己列为开放问题，第~837 页）；短面板、有趋势的 climate 下 stationarity 条件如何检验。本章在 \chref{ch:info-climate-change-adaptation} 的方法线（panel 线）、发现线与速查表中均有登记。
+论文回答的旧问题有两个：冬小麦的 climate 影响评估是否必须分季节并纳入 freezing（论文的答案：是，否则多数情景下 projection 的符号相反；这一答案以二次时间趋势的设定为条件）；\chref{ch:merel-gammans-2021} 的 climate penalty model 能否搬到美国与法国之外的作物面板上（答案：可以，但只有两个 penalty term 得到符合预期的估计）。它用的路线：变量构造沿 Schlenker 与 Roberts（2009）及 Tack、Barkley 与 Nalley（2015）的 piecewise linear degree-days；估计框架是 Mérel 与 Gammans（2021）的线性 long-run 情形；identification 的前提上承 \chref{ch:deschenes-greenstone-2007} 的 panel approach。它留下的新问题：penalty term 在高维、相关的回归元下如何选取；bins 与样条设定下如何定义和估计 penalty（论文自己列为开放问题，第~837 页）；短面板、有趋势的 climate 下 stationarity 条件如何检验；freezing 这类全区域同年发生的冲击，在 year fixed effects 下如何识别。本章在 \chref{ch:info-climate-change-adaptation} 的方法线（panel 线）、发现线与速查表中均有登记。
 
 % 体例备注（2026-11-19）：「机制与讨论」按体例属视需要小节。论文的机制内容
 % （adaptation 的可能渠道，第 835 页引品种更替、生育期调整等文献）篇幅很短，

@@ -368,7 +368,7 @@ Table~2（第~1225 页）给出各面板各变量的 $\bar\theta$（无 skewness
 
 论文自己承认的：其一，二次设定之下的结论有层次之分——一般情形下偏差的符号不能确定，也不再完全由 skewness 驱动（第~1216--1217 页）；convex combination 与 $\bar\theta$ 的干净表达式依赖无 skewness 与 stationary climate 两个简化（「渐近偏差分解」节已随文标注）。其二，stationary climate assumption：放松后权重参数可能落到单位区间外（第~1222 页）。其三，counterfactual 对变率变化的处理：忽略变率变化的 naive 计算偏乐观（第~1222 页）。其四，增广回归对「与 weather 交互的未观测变量」并不免疫（第~1233--1235 页）；论文在引言里的总体态度是，即便横截面 climate variation 占主导，由非线性面板得出的 climate 影响也应谨慎解读（第~1210 页）。论文对增广设定的建议是积极的：它不比现行做法多要求任何信息，``we see no good reason not to adopt it in future work''\citep[第~1236 页]{merel2021climate}，并认为凡是结果变量对同一条件的短期与长期响应可以不同的面板研究都用得上（第~1236 页）。
 
-后续文献的批评与发展：应用该框架的文章本讲义已读一篇，即 \chref{ch:da-et-al-2024}（中国冬小麦），它显示 penalty term 全部加入时会出现反常符号，以及 climate 有趋势的短面板上 stationarity 如何勉强维持；papers/01\_methods/ 下 2026 年 AJAE 一篇（加州多年生作物）尚未读，待补写。
+后续文献的批评与发展：应用该框架的文章本讲义已读两篇。\chref{ch:da-et-al-2024}（中国冬小麦）显示 penalty term 全部加入时会出现反常符号，以及 climate 有趋势的短面板上 stationarity 如何勉强维持；\chref{ch:wen-et-al-2026}（加州多年生作物）把 climate 换成移动的 20 年均值，对全部 weather 变量加 penalty term，也出现了反常的正号。
 
 本讲义的评注：这篇论文与 \chref{ch:hsiang-2016} 应对照读——Hsiang 的 Envelope 论证说「在已优化的 climate 处，weather 的 marginal effect 等于 climate 的 marginal effect」，论文的回答是「漏掉 penalty term 的面板估计到的是加权平均，只在组合 climate $\bar{\mu}$ 处 marginal effect 才无偏」（``our result is both different and more specific''\citep[第~1217 页]{merel2021climate}）。方法线上，D-G 的自认局限（\chref{ch:deschenes-greenstone-2007}，原文第~359 页）在此第一次有了可计算的答案，BHM 的系数解读问题（\chref{ch:burke-hsiang-miguel-2015}）在此有了量化工具。
 

@@ -1,30 +1,490 @@
-\chapter{Application 2: Climate change and perennial crop production: Evidence of yield impact and adaptation in California}
+% 精读章（应用篇，本 part 的 Application 2；编号的出现位置见 main.tex 本 part 的注释）:
+%         Wen, Zhang & Alston, Climate Change and Perennial Crop Production:
+%         Evidence of Yield Impact and Adaptation in California (AJAE 2026)
+% 原文出处: doi:10.1002/ajae.70068（所据版本：期刊已刊版，Early View，页码 1--38，
+%          截至 2026-12 尚无卷期号；在线附录为 2026-03-04 版，共 36 页，页码另计）
+% 复现材料: 期刊随文公开的复现包（supinfo1.zip：代码、主文图表所需数据）。
+%          凡标「据复现包」者，为作者公开代码里的事实；凡标「本讲义据复现包重算」者，
+%          为本讲义用作者数据重新计算、原文没有报告的数字。重算的口径见
+%          「显著性的计算」一节末尾的说明；表 3 首选列（第 (2)、(6) 列）的
+%          点估计与标准误已先行复现，与原文逐位一致。
+% 体例注记: 正文中的 terms/expressions 一律用英文原词，定义处随文给中文对照并登记
+%          英文 \index；按「先 identification 再反推 assumption」组织模型一节。
+% 建档/更新日期由章首 \chdate 渲染（grep: chdate）
+% 主笔: bjr；提纲: 2026-12-16（bjr）；据提纲起草: 2026-12-16（Claude 协助起草，
+%       bjr 审订前稿）。提纲里的三张卡片分别写成：phenological background →
+%       「预备知识」；best fit 过程 → 「聚合窗口的 grid search」一节；
+%       short-run／long-run response 的显著性 → 「显著性的计算」一节。
+% partinfo 定位: climate penalty model 在多年生作物上的应用——按 phenological phase
+%               设变量、容许 climate 随时间移动，并把 penalty term 加到全部 weather 变量；
+%               见 \chref{ch:info-climate-change-adaptation} 的方法线与速查表。
+
+\chapter[Application 2：Climate Change and Perennial Crop Production: Evidence of Yield Impact and Adaptation in California（Wen et al.，AJAE 2026）]{Climate Change and Perennial Crop Production: Evidence of Yield Impact and Adaptation in California（Wen et al.，AJAE 2026）}
+\label{ch:wen-et-al-2026}
+\chaptermark{Application 2：Perennial Crop Production（Wen et al.，2026）}
+\chdate{2026-12-16}{2026-12-16}
 
 \section{这篇论文在说什么}
 
-\section{预备知识}
-\begin{card}
-    补充一些phenological background.
-    1、dormancy, bloom, fruit development, fruit maturity.
-    2、Suspended visible growth and accumulation of chilling exposure.
-\end{card}
+一句话概括：论文用加州 1971--2019 年的县级面板，把四种多年生作物（almonds、walnuts、wine grapes、other grapes）的一年切成四个 phenological phase，对每个 phase 的温度与降水都加上 climate penalty term，在同一回归里估计 short-run 与 long-run response。主要发现是变暖的影响因 phase 而异，且有些损失在 long run 里仍然存在：``warming during the dormancy phase reduces walnut yields and warming during the bloom phase reduces almond yields in both the short-run and long-run. These long-run negative impacts suggest that adaptation has not offset the adverse effects of winter warming on these crops''\citep[第~1 页]{wen2026climate}。
+
+它在 partinfo 里的坐标：本 part 的 Application 2，即方法线 panel line 第三站 climate penalty approach 的第二篇应用（\chref{ch:info-climate-change-adaptation}）。与 Application 1（\chref{ch:da-et-al-2024}）相比，它在三处往前走了一步：climate 不再是一个固定的样本均值，而是逐年移动的 20 年均值；penalty term 加到了全部 8 个 weather 变量上；weather 的聚合窗口除了按农学知识划定，还用 grid search 另选了一套。这三处也正是搬用 climate penalty model 时最容易产生疑问的地方，本章因此用三节分别回答：best fit 的窗口怎么选，高维回归元下的 penalty term 怎么解释，由多个系数组成的效应怎么做显著性检验。
+
+骨架表（所据版本：AJAE Early View；页码为期刊页码）：
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}p{5.6cm}p{1.6cm}p{5.8cm}@{}}
+\toprule
+原文章节 & 页码 & 讲什么 \\
+\midrule
+Abstract、1 Introduction & 1--4 & 为什么研究多年生作物；主要发现与贡献 \\
+2 Phenological phases and weather & 4--6 & 四个 phase 的月份划分（Table~1）；chilling 的三种度量 \\
+3 Data & 6--8 & 产量、weather、adaptation 变量（Table~2） \\
+4 Empirical models & 8--11 & 均温模型（式 (1)）、chilling 与 GDD 模型（式 (2)）、grid search（4.3） \\
+5 Main results & 11--23 & 式 (1) 的结果（Table~3、Figure~2）、式 (2) 的结果（Table~4）、grid search 窗口的结果（Table~5）、降水（Figure~5） \\
+6 Additional analyses & 23--33 & 稳健性检验、adaptation 维度、2050 年 projection（式 (5)(6)、Figure~6、7） \\
+7 Conclusion & 33--34 & 结论与局限 \\
+在线附录 & 1--36（另计） & 标准误的替代设定、响应曲线（Figure~A.4）、grid search 前十名（Table~A.6）等 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{预备知识：多年生作物的一年}
+
+\index{perennial crop}perennial crop（多年生作物）种下之后连续收获多年，品种与地点一旦选定就很难更换。论文把它与 adaptation 的关系说得很直接：``Due to the long lifespan of these crops, producers cannot readily change the location, variety, and some other aspects of production technology at a reasonable cost''\citep[第~29 页]{wen2026climate}。这是研究它的理由，也是解读 long-run response 时要记住的背景。
+
+\index{phenological phase}phenological phase（物候期）指作物一年之内按生长发育状态划分的阶段。论文分四段（第~5 页 Table~1）：
+
+\begin{table}[htbp]
+\centering\small
+\caption{四个 phenological phase 的月份（Wen 等（2026）Table~1，第~5 页）。dormancy 从收获年的前一年 11 月算起。}
+\label{tab:wen-phases}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Almonds & Walnuts & Grapes \\
+\midrule
+Dormancy & 11 月--1 月 & 11 月--3 月 & 11 月--2 月 \\
+Bloom & 2--3 月 & 4--5 月 & 3--5 月 \\
+Fruit development & 4--6 月 & 6--8 月 & 6--7 月 \\
+Fruit maturity & 7--10 月 & 9--10 月 & 8--9 月 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Dormancy（休眠期）。}论文的描述是 ``characterized by suspended visible growth and accumulation of chilling exposure''\citep[第~2 页]{wen2026climate}：地上部分看不到生长，但植株在累积低温。\index{chilling accumulation}chilling accumulation（低温累积）达到一定的量，休眠才能正常解除；累积不足会影响开花与坐果，进而影响单产（第~5--6 页）。这是多年生作物与一年生作物最重要的区别，也是「冬季变暖为什么会减产」的农学依据。
+  \item \textbf{Bloom（花期）。}温度与降水影响有效授粉期的长短和传粉昆虫的活动。蜜蜂在低于 13\,$^\circ$C 或下雨时不活动，所以花期降水预期会减产（第~2、6 页）。
+  \item \textbf{Fruit development（果实发育期）。}花后的热量累积决定果实的生长速度。论文举的例子是 almonds 花后 30 天内的热量累积（第~6 页）。
+  \item \textbf{Fruit maturity（果实成熟期）。}热量继续影响成熟进程与最终单产。生长季降水还会助长病菌传播（第~6 页）。
+\end{itemize}
+
+度量 chilling 有三种办法（第~6 页）。\index{chilling hours}chilling hours（CH）数 0--7.2\,$^\circ$C 之间的小时数。chilling units（CU，Utah Model）给不同温度区间不同的权重，偏暖的小时记负分。chilling portions（CP，Dynamic Model）进一步考虑累积的速度与可逆性。三者进入回归后符号一致、量级相近（第~19 页）。
+
+同一个 1\,$^\circ$C 落在不同的 phase，含义可以相反。论文用一个对照说明了这一点：若按日历季节把 3--5 月合并成一个变量，almonds 的温度效应不显著；按 phase 拆开，2--3 月花期为负，4--6 月果实发育期为正，合并之后正负相抵（第~29 页）。
 
 \section{数据与测度}
-数据来源
 
-变量构建 best fit
+\textbf{产量。}来自 California County Agricultural Commissioners' Reports，覆盖 1951--2019 年，是非平衡面板（第~6 页）。主分析用 1971--2019 年，因为前 20 年的 weather 要用来构造 climate（第~8 页）。被解释变量是每收获英亩单产（kg/acre）的对数。四种作物分别回归，观测数为 almonds 891、walnuts 1{,}518、wine grapes 1{,}289、other grapes 1{,}023（Table~3，第~15、17 页）。
 
-\begin{card}
-    best fit 过程
-\end{card}
+\textbf{Weather。}来自 Schlenker 与 Roberts（2009）的逐日 4\,km 格点数据，按作物种植面积加权聚合到县，再按 phase 求均温与总降水（第~7 页）。GDD 取 8--32\,$^\circ$C 之间的累积（第~7 页）。phase 的月份在各县之间相同，原因是没有系统的物候观测；论文还指出，让 phase 随当年 weather 移动反而会带来偏差，因为物候本身受温度影响（第~5 页脚注~4）。
+
+\textbf{Climate。}每个 phase 的 climate 取此前 20 年（$t-1$ 到 $t-20$）weather 的\index{moving average}moving average（移动平均，第~10 页）。当年的 weather 不进入当年的 climate。
+
+\textbf{Adaptation 维度。}县级灌溉面积占比（每五年一次，中间年份线性插值）、作物收获面积、未结果面积占比（第~7--8 页）。它们只用于论文第 6.5 节的异质性分析，不进入主回归。
+
+\begin{pitfall}[读 Table 3 之前先确认单位与 fixed effects]
+\label{pit:wen-units}
+三件事。第一，温度系数乘过倍数：表中报告的是 $10\beta_{T}$、$100\beta_{T2}$ 与 $100\beta_{TPT}$，用来计算效应时要除回去；降水以米为单位（Table~2，第~9 页），所以降水平方项与 penalty 的系数看上去很大。第二，表注只写 county fixed effects，而 other grapes 一列的面板单位其实是「县 $\times$ 葡萄类别」（鲜食与制干分开）：据复现包，25 个县对应 32 个面板单位。第三，回归不加权；产量权重只在把各县效应汇总成全州数字时使用（第~12 页脚注~9）。
+\end{pitfall}
 
 \section{模型设定与识别策略}
-Panel Approach 的设置
 
-Climate penalty Terms的设置
+贯穿以下各节的例子是 walnuts 的 dormancy 温度与一个假想的\textbf{甲县}：dormancy 均温的样本期均值 $\bar T=10.4\,^\circ$C，climate 的样本期均值 $\bar\mu=10.1\,^\circ$C。这两个数取自 36 个 walnuts 生产县的平均水平（10.38 与 10.12，本讲义据复现包计算）。$\bar T>\bar\mu$ 是因为 climate 是此前 20 年的均值，在变暖的样本里总是落后于当前的 weather。
+
+\subsection{均温模型（式 (1)）}
+
+\begin{align}
+\log \mathrm{yield}_{it} ={}& \sum_{s=1}^{4}\Bigl[\beta_{T,s}T_{its}+\beta_{T2,s}T_{its}^2+\beta_{TPT,s}\bigl(T_{its}-\mu^{T}_{its}\bigr)^2 \notag\\
+&\quad+\beta_{P,s}P_{its}+\beta_{P2,s}P_{its}^2+\beta_{PPT,s}\bigl(P_{its}-\mu^{P}_{its}\bigr)^2\Bigr]
++\alpha_i+\lambda_1 t+\lambda_2 t^2+\eps_{it} .
+\label{eq:wen-1}
+\end{align}
+其中 $i$ 是县，$t$ 是年，$s$ 是 phase，$T$ 是均温，$P$ 是总降水，$\mu$ 是对应的 20 年 moving average（第~8--10 页）。每个 weather 变量都有三项：一次项、二次项与 penalty term。4 个 phase、2 个变量、每个 3 项，共 24 个系数，另有二次时间趋势。论文用二次趋势作为首选设定，另报告线性趋势、1980 年设节点的线性样条与 year fixed effects 三种（第~10、12 页）；不选 year fixed effects 的理由是 ``the model with year fixed effects could result in overfitting''\citep[第~12 页脚注~8]{wen2026climate}。
+
+\subsection{Chilling 与 GDD 模型（式 (2)）}
+
+第二个模型用 dormancy 的 chilling 度量与其余三个 phase 的 GDD 取代均温（第~11 页）。chilling 与 GDD 的构造本身已含温度的非线性，所以它们只有一次项与 penalty term，没有平方项；降水部分与式~\ref{eq:wen-1} 相同。温度部分的系数因此由 12 个减到 8 个。
+
+\subsection{Identification 与所依赖的 assumption}
+
+要识别的对象与 \chref{ch:merel-gammans-2021} 相同：long-run response（$\beta_{T,s}$ 与 $\beta_{T2,s}$）和 penalty 系数（$\beta_{TPT,s}$）。不同之处在 variation 的来源。该章的 climate 固定不变，identification 靠 weather 与横截面 climatic differences 的交互；这里 climate 逐年移动，论文写明 ``our identification of adaptation relies not only on the interaction of weather with cross-sectional differences in climate, as in the stationary-climate case, but also on the interaction of weather with gradual climatic trends over time''\citep[第~10 页]{wen2026climate}。由此反推出四条 assumption（编号为本讲义所加）。
+
+\textbf{A1（主体按过去 20 年的均值做 adaptation）。}它取代了 stationary climate。若果农的调整更慢（果树寿命常超过 20 年），$\mu_{its}$ 就把他们实际适应的 climate 量错了，penalty 系数会随之失真。正文与在线附录都没有报告换用其他窗口长度的结果。
+
+\textbf{A2（strict exogeneity）。}给定 county fixed effects 与二次趋势，weather 与误差项不相关。某一年全州共同的冲击（价格、病虫害）若偏离二次趋势又与 weather 相关，会进入系数。
+
+\textbf{A3（函数形式）。}long-run response 是二次的，penalty 是偏离的二次函数且对正负偏离同等对待。理论要求 $\beta_{TPT,s}\le0$：主体若已对本地 climate 做了最优安排，偏离只会带来损失（\chref{ch:merel-gammans-2021} 式~\ref{eq:cca-dgp}）。
+
+\textbf{A4（各变量可加）。}某一 phase 的 penalty 不取决于其他 phase 的偏离。这条论文没有讨论，下文「高维 weather 变量下的 penalty term」一节展开。
+
+\section{聚合窗口的 grid search：best fit 怎么算}
+\label{sec:wen-gsm}
+
+按农学资料划定的 phase 可能与真正起作用的月份对不上。论文因此另用一种数据驱动的做法选窗口，称为 \index{grid search method}grid search method（GSM，网格搜索法），方法取自 \citet{li2022timing}。
+
+\subsection{四个步骤}
+
+\textbf{Step 1：列出候选。}从前一年 11 月到收获年 10 月共 12 个月。连续月份组成一个窗口，共 $12+11+\cdots+1=78$ 个。从中取两个互不重叠的窗口配成一对，共 1{,}001 对（第~11 页）。后一个数可以验算：两个窗口由 13 个月份边界中的端点决定，端点互不重合时取 4 个，有 $\binom{13}{4}=715$ 种；首尾相接时取 3 个，有 $\binom{13}{3}=286$ 种；合计 1{,}001。
+
+\textbf{Step 2：逐对回归。}对每一对窗口，把 weather 变量在两个窗口内聚合，代入式~\ref{eq:wen-1}（四个 phase 换成两个窗口）。这里正文与附录的说法略有出入，以附录更具体：搜索时只放温度变量，即 ``the estimation of equation (1) with only temperature variables yields the lowest Residual Sum of Squares (RSS)''\citep[在线附录第~23 页，Table~A.6 表注]{wen2026climate}。
+
+\textbf{Step 3：按 RSS 排序。}``We then assess the fit of the model by calculating the Residual Sum of Squares (RSS) from these regressions''\citep[第~11 页]{wen2026climate}。附录 Table~A.6 列出每种作物的前十名，且限定每个窗口不超过四个月，以便与一个 phase 的长度相当（第~19、22 页）。
+
+\textbf{Step 4：从前十名里选一对。}标准是同时含有年初与年末的月份，以便解释为一个 chilling 窗口加一个 heating 窗口（第~22 页）。结果见表~\ref{tab:wen-gsm}。
+
+\begin{table}[htbp]
+\centering\small
+\caption{grid search 选出的窗口。名次为该对窗口在在线附录 Table~A.6（第~23 页）前十名中的位次；选择理由见正文第~22 页。}
+\label{tab:wen-gsm}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Almonds & Walnuts & Wine grapes & Other grapes \\
+\midrule
+chilling 窗口 & 11 月 & 11 月--1 月 & 11 月--2 月 & 1 月 \\
+heating 窗口 & 9 月 & 8 月 & 4--7 月 & 10 月 \\
+RSS 名次 & 4 & 4 & 2 & 1 \\
+RSS 第 1 名 & 11 月；1 月 & 11 月--1 月；3 月 & 4--5 月；10 月 & 1 月；10 月 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由此可以直接回答三个常见的问题。有没有 loop？有，遍历 1{,}001 对窗口。要不要抽取 samples？论文没有，每次回归都用该作物的全部观测。有没有 out-of-sample 检验？论文没有：它的 RSS 是估计样本内的残差平方和。最终选定的窗口也不全是 RSS 最小的那一对，四种作物里只有 other grapes 取了第一名，其余由作者按农学含义在前十名里挑选。
+
+\begin{pitfall}[同名的方法，准则不同：样本内 RSS 与样本外 MSE]
+\label{pit:wen-rss}
+\citet{li2022timing} 的原始做法是\index{cross-validation}cross-validation（交叉验证）：``We evaluate model fit based on a 10-fold year-block cross-validation, in which whole years of data are sampled together in a block''\citep[第~9 页，会议工作稿版]{li2022timing}。具体是把年份随机分成 10 组，每次留出一组年份，用其余年份估计，再预测留出的年份，最后选 out-of-sample MSE 最小的窗口。以整年为单位留出，是因为同一年内各地的产出彼此相关，若按观测随机留出，同年的其他县会泄露当年的信息。
+
+Wen 等改用样本内 RSS。两者的差别要分两层看。其一，1{,}001 个模型的回归元个数相同，比较 RSS 等价于比较 $R^2$，不存在「变量多的模型占便宜」的问题，所以用 RSS 排序在这一层上没有错。其二，从 1{,}001 个候选里取样本内拟合最好的，入选者的拟合必然被高估，这一层 RSS 管不到，cross-validation 才能缓解。
+
+还有一个后果与准则无关：Table~5 的标准误把选出的窗口当作事先给定的，没有计入搜索带来的不确定性。论文称 ``The estimates obtained using two GSM windows are more precise''\citep[第~22 页]{wen2026climate}，引用时应记得这一点。这与 \chref{ch:da-et-al-2024} 用样本内 $R^2$ 选温度阈值是同一类问题。
+
+本讲义据复现包重算了一项对照（复现包只含选定窗口的数据，不含月度数据，所以无法重做搜索本身）：把选定的两个窗口放进 year-block cross-validation，与「只有 county fixed effects 和二次趋势、不含任何 weather 变量」的模型比较 out-of-sample MSE。按搜索时的设定只放温度变量，almonds 与 walnuts 的 MSE 都高出约 1.9\%，wine grapes 与 other grapes 各低约 1.6\%（10 组、50 次随机分组的中位数；wine grapes 受个别极端年份影响，各次分组之间波动很大）。窗口是用全样本选的，这个比较已经偏向它们，almonds 与 walnuts 仍没有胜过不含 weather 的模型。
+\end{pitfall}
+
+\begin{ident}[按 out-of-sample MSE 选窗口：可搬用的写法]
+\label{id:wen-gsm}
+下面的代码同时给出两种准则，由本讲义编写，并在模拟数据上运行核对过；它不是论文的代码，复现包没有收入搜索程序。\texttt{tm} 是（县，年，月）的月均温数组，第 0 个月为前一年 11 月；\texttt{tc} 是同形状的此前 20 年均值；\texttt{Y} 是拉平的对数单产；\texttt{D} 是县虚拟变量与 $t$、$t^2$。
+\begin{lstlisting}[language=Python]
+import numpy as np
+from itertools import combinations
+
+wins  = [(a, b) for a in range(12) for b in range(a, 12)]   # 78 windows
+pairs = [(v, w) for v, w in combinations(wins, 2)
+         if v[1] < w[0] or w[1] < v[0]]                     # 1001 pairs
+
+def design(pair):                  # Equation (1), temperature terms only
+    cols = []
+    for a, b in pair:
+        T, mu = tm[..., a:b+1].mean(-1), tc[..., a:b+1].mean(-1)
+        cols += [T, T**2, (T - mu)**2]
+    return np.hstack([np.stack([c.ravel() for c in cols], 1), D])
+
+def rss(pair):                     # in-sample: the paper's criterion
+    X = design(pair)
+    e = Y - X @ np.linalg.lstsq(X, Y, rcond=None)[0]
+    return e @ e
+
+def cv_mse(pair, folds):           # Li and Ortiz-Bobea: hold out years
+    X, sse = design(pair), 0.0
+    for test in folds:             # boolean mask: obs. in held-out years
+        b = np.linalg.lstsq(X[~test], Y[~test], rcond=None)[0]
+        sse += ((Y[test] - X[test] @ b)**2).sum()
+    return sse / len(Y)
+
+best = min(pairs, key=lambda p: cv_mse(p, folds))
+\end{lstlisting}
+若要对最终系数做推断，宜把搜索也放进重抽样：按年份整块重抽，每次重新选窗口、重新估计，用重抽分布构造区间。更简单的办法是用一部分年份选窗口，用另一部分年份估计。
+\end{ident}
+
+\section{高维 weather 变量下的 penalty term}
+\label{sec:wen-highdim}
+
+\subsection{怎么解释}
+
+Mérel 与 Gammans 已说明多个 weather 变量的情形：``the model can include more than one weather variable, each entering quadratically and with its own penalty term''\citep[第~1220 页]{merel2021climate}。式~\ref{eq:wen-1} 照此把 8 个变量各配一个 penalty term。由于各变量可加，解释方法与单变量相同，只是每一步都要加上「其他变量不变」：
+
+\begin{itemize}
+  \item $\beta_{T,s}$ 与 $\beta_{T2,s}$ 合起来描出 phase $s$ 的 long-run response。单独一个系数没有独立的含义，$\beta_{T,s}$ 是温度为 0\,$^\circ$C 处的斜率，那里没有样本。有意义的量是某个温度处的斜率 $\beta_{T,s}+2\beta_{T2,s}T$，或从一个温度到另一个温度的变化。
+  \item $\beta_{TPT,s}$ 是 phase $s$ 的 penalty 强度。各 phase 的温度单位相同，系数可以互比；温度与降水的 penalty 单位不同，不能互比。
+  \item 论文 Figure~2 的每根柱子是「只有这一个 phase 变暖，其余 phase 与降水不变」的效应。真实的变暖四个 phase 同时发生，总效应要把各 phase 的贡献相加，论文第 6.6 节的 projection 就是这样算的。
+\end{itemize}
+
+\subsection{可加意味着什么}
+
+\begin{intuition}[对角的 penalty 既不是最一般的，也不是最省参数的]
+把 8 个 weather 变量写成向量 $\mathbf{x}$，climate 写成 $\boldsymbol{\mu}$。二次 penalty 的一般形式是 $-(\mathbf{x}-\boldsymbol{\mu})'\mathbf{B}(\mathbf{x}-\boldsymbol{\mu})$，$\mathbf{B}$ 为对称的半正定矩阵，有 $8\times9/2=36$ 个自由参数。式~\ref{eq:wen-1} 令 $\mathbf{B}$ 为对角矩阵，只留 8 个。这是一个有内容的限制：冬季偏暖 1\,$^\circ$C 的损失，与当年春季是否也偏暖无关。
+
+另一个极端是果农只有一个可调整的维度，例如品种的需冷量 $a$，产出的损失为 $\kappa(\mathbf{c}'\mathbf{x}-a)^2$，其中 $\mathbf{c}$ 把各变量合成一个指数。最优的 $a$ 是 $\mathbf{c}'\boldsymbol{\mu}$，代回得到 $\kappa\bigl(\mathbf{c}'(\mathbf{x}-\boldsymbol{\mu})\bigr)^2$。此时 $\mathbf{B}$ 的秩为 1，各变量的偏离可以互相抵消或叠加，对角设定反而是错的。
+
+这组推导是本讲义的引申，论文没有讨论。一个实际的判断办法是看相邻 phase 的偏离是否相关。若不相关，漏掉交叉项大体不影响对角项；若相关则会。本讲义据复现包重算，各作物的 phase 之间温度偏离的相关系数最高为 0.36；加入 6 个温度交叉项后，联合检验的 $p$ 值为 almonds 0.48、walnuts 0.27、wine grapes 0.09、other grapes 0.09，在 5\% 水平上都不能拒绝可加设定。
+\end{intuition}
+
+\subsection{Full terms 是否合理}
+\label{sec:wen-fullterms}
+
+赞成全部加入的理由在 identification：漏掉一个本应存在的 penalty term，对应的 long-run 系数就变成 short-run 与 long-run response 的混合（\chref{ch:merel-gammans-2021} 的偏差分解）。反对的理由在估计：$(T-\mu)^2=T^2-2\mu T+\mu^2$，与已有的 $T$、$T^2$ 部分重合；变量一多，有些 penalty 的系数只由很少的信息决定，符号也可能反常。
+
+论文正好出现了反常符号。wine grapes 的 bloom 与 maturity 两个温度 penalty 为正且在 10\% 水平显著（1.426，标准误 0.842；1.699，标准误 0.935；Table~3 第 (2) 列，第~16--17 页），含义是 climate 离当年 weather 越远、单产越高。在线附录 Figure~A.4（第~8 页）把它画了出来：wine grapes 的 bloom 与 walnuts 的 dormancy，short-run 曲线都在 long-run 曲线\emph{上方}，与「long-run 是包络线」的理论图景相反。论文给出两种解释（第~18--19 页）：一是 penalty term 与平方项共线，随 \citet{da2024climate} 的说法；二是 wine grapes 的种植者追求品质与价格，不以单产最大化为目标，模型的前提不成立。
+
+两种解释可以用数据区分。\index{variance inflation factor}variance inflation factor（VIF，方差膨胀因子）度量一个回归元能被其余回归元线性解释的程度，1 表示完全不能。表~\ref{tab:wen-full} 的前几行是本讲义的重算结果：wine grapes 那两个反常的温度 penalty，VIF 只有 1.4 与 1.3，共线性很轻。共线性真正严重的是果实发育期与成熟期的降水 penalty，最高到 17.6，原因是加州夏季几乎无雨，降水的 variation 很小。所以就这两个正号而言，第一种解释缺少支持，第二种解释（或函数形式有误）更值得追究。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Full terms 的诊断。本讲义据复现包重算，原文未报告。设定同 Table~3 第 (2)、(6) 列。VIF 对去除 county fixed effects 之后的变量计算。联合检验为 Wald 检验，用与原文相同的 Conley 协方差矩阵，按 $\chi^2$ 分布取 $p$ 值；面板单位只有 23 到 36 个，$p$ 值宜看作近似。MSE 一栏为 10-fold year-block cross-validation 的 out-of-sample MSE 相对「无 penalty term」设定的变化，取 50 次随机分组的中位数，正数表示预测变差。}
+\label{tab:wen-full}
+\begin{tabular}{@{}p{6.0cm}cccc@{}}
+\toprule
+ & Almonds & Walnuts & \makecell{Wine\\grapes} & \makecell{Other\\grapes} \\
+\midrule
+VIF：4 个温度 penalty 的范围 & 1.5--5.5 & 1.2--2.4 & 1.3--2.1 & 1.3--2.4 \\
+VIF：4 个降水 penalty 的范围 & 1.5--5.7 & 1.7--5.1 & 1.3--10.1 & 1.5--17.6 \\
+\midrule
+$p$ 值：4 个温度 penalty 全为 0 & 0.202 & 0.601 & 0.003 & 0.972 \\
+$p$ 值：4 个降水 penalty 全为 0 & 0.005 & 0.048 & 0.041 & 0.184 \\
+\midrule
+MSE：只加温度 penalty & $+2.5\%$ & $+1.0\%$ & $0.0\%$ & $+2.3\%$ \\
+MSE：全部加入（式 (1)） & $+4.1\%$ & $+1.1\%$ & $+0.7\%$ & $+6.9\%$ \\
+MSE：式 (2)，只加 chilling 与 GDD 的 penalty & $-1.8\%$ & $-0.7\%$ & $-0.5\%$ & $+0.3\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+从表中可以读出两点。第一，温度 penalty 的联合显著性只在 wine grapes 中成立，而那里显著的四项里有正有负。第二，全部加入 penalty term 在四种作物中都没有改善样本外预测。但预测变差不等于应当删去，原因见下面的易错点。
+
+\begin{pitfall}[不能按预测效果决定 penalty term 的去留]
+\label{pit:wen-drop}
+删掉 penalty term 会改变系数的含义。以 2\,$^\circ$C 变暖为例（本讲义据复现包重算，括号内为标准误，按下文易错点~\ref{pit:wen-agg} 的梯度公式计算，单位为百分点），wine grapes 的 dormancy：保留 penalty 时 long-run 效应是 $-2.1$（4.2），不显著；全部删去后「效应」变成 $-7.1$（3.5），在 5\% 水平显著。后者并不是更精确的 long-run 估计，它混入了 short-run 的损失（保留 penalty 时 short-run 效应为 $-16.4$）。walnuts 的 dormancy 也从 $-14.8$（5.4）变为 $-9.8$（4.0）。cross-validation 选的是预测最好的模型，而这里关心的是某个系数的含义，两个目标会给出不同的答案。
+\end{pitfall}
+
+\subsection{更省参数的设计}
+
+以下是本讲义的评注，按改动从小到大排列。
+
+\textbf{只对关心的变量加 penalty。}主问题是温度，就保留 4 个温度 penalty，去掉 4 个降水 penalty，降水仍以二次型作控制变量。参数由 24 个减到 20 个，去掉的正是 VIF 最高的几项。主要结论几乎不变（重算，2\,$^\circ$C 变暖的 long-run 效应，前为全部加入，后为只加温度）：walnuts 的 dormancy 为 $-14.8$ 与 $-14.9$，almonds 的 bloom 为 $-18.2$ 与 $-19.1$，wine grapes 的 dormancy 为 $-2.1$ 与 $-2.1$。代价要写明：almonds 的降水 penalty 联合显著，删去后降水系数只能当作控制变量，不再解释为 long-run response。\citet{da2024climate} 只对两个变量加 penalty，属同一思路，但应在看到结果之前按理论选定变量，而不是保留符号符合预期的那几个。
+
+\textbf{换用本身已含非线性的变量。}论文的式 (2) 就是一例：chilling 与 GDD 不需要平方项，penalty term 与平方项的重合随之消失。若再去掉降水 penalty，模型只有 16 个系数，是表~\ref{tab:wen-full} 中样本外表现最好的 penalty 设定。
+
+\textbf{减少窗口。}GSM 把 4 个 phase 换成 2 个窗口，系数由 24 个减到 12 个，代价是上一节讲的选择问题。
+
+\textbf{对 penalty 加结构。}例如令各 phase 的 penalty 系数相等。这一限制在 wine grapes 中被拒绝（重算，$p=0.006$），而且会让方向相反的系数相互抵消，不宜默认采用。也可以按理论施加 $\beta_{TPT,s}\le0$ 的约束，或用收缩估计（如 ridge）压低不稳定的系数；这两种做法之后，常规标准误都不再适用，需要另行设计推断。
+
+无论采用哪一种，建议同时报告三样东西：全部加入的结果、penalty term 的联合检验、以及主要效应在各设定之间的变化。
+
+\section{Short-run 与 long-run response 的显著性怎么算}
+\label{sec:wen-inference}
+
+Table~3 的星号是单个系数的检验。论文的结论却是关于「变暖 1 或 2\,$^\circ$C 的效应」，它由两到三个系数组成。两者可以不一致，walnuts 的 dormancy 就是例子：$\beta_{T,1}$ 与 $\beta_{T2,1}$ 的 $t$ 值分别是 1.46 与 $-1.76$，都达不到 5\% 水平，Figure~2 中对应的 long-run 效应却显著。下面用甲县把它算出来。
+
+\subsection{第一步：把效应写成系数的线性组合}
+
+温度从 $\bar T$ 升到 $\bar T+C$，平方项的变化是 $(\bar T+C)^2-\bar T^2=C^2+2\bar TC$，penalty 的变化是 $(\bar T+C-\bar\mu)^2-(\bar T-\bar\mu)^2=C^2+2(\bar T-\bar\mu)C$。于是对数单产的变化为
+\begin{align}
+\ell^{\mathrm{LR}} &= \beta_{T}C+\beta_{T2}\bigl(C^2+2\bar TC\bigr), \label{eq:wen-lr}\\
+\ell^{\mathrm{SR}} &= \ell^{\mathrm{LR}}+\beta_{TPT}\bigl(C^2+2(\bar T-\bar\mu)C\bigr), \label{eq:wen-sr}
+\end{align}
+百分比变化是 $e^{\ell}-1$，即论文的式 (3)(4)（第~12 页）。$C$、$\bar T$、$\bar\mu$ 都是已知数，所以 $\ell=\mathbf{a}'\boldsymbol{\beta}$ 是系数的线性组合。甲县 $C=1$ 时，long-run 的权重是 $(1,\;21.8,\;0)$，short-run 的权重是 $(1,\;21.8,\;1.6)$。
+
+\subsection{第二步：用整块协方差矩阵算标准误}
+
+\begin{equation}
+\Var(\mathbf{a}'\hat{\boldsymbol{\beta}})=\mathbf{a}'\mathbf{V}\mathbf{a},\qquad
+\Var(\hat\ell^{\mathrm{LR}})=a_1^2V_{11}+a_2^2V_{22}+2a_1a_2V_{12},
+\label{eq:wen-var}
+\end{equation}
+$\mathbf{V}$ 是系数的协方差矩阵，这里取 Conley 协方差。关键在 $V_{12}$。甲县的点估计是 $0.1993-0.01224\times21.8=-0.068$。若忽略协方差，标准误是 $\sqrt{0.1365^2+(21.8\times0.00694)^2}=0.204$，$t=-0.33$。计入协方差后标准误是 0.027，$t=-2.54$，$p=0.011$（重算）。两者相差七倍多，原因是 $\hat\beta_T$ 与 $\hat\beta_{T2}$ 的相关系数为 $-0.988$：样本里的温度都在 10\,$^\circ$C 附近，$T$ 与 $T^2$ 几乎同步变动，斜率估高一点，曲率就必然估低一点，两者的误差在样本温度附近相互抵消。
+
+由此得到一条实用结论：\textbf{只凭 Table~3 的系数与标准误，算不出效应的显著性}，必须有 $\mathbf{V}$。四种作物、四个 phase 的 $\Corr(\hat\beta_T,\hat\beta_{T2})$ 都在 $-0.98$ 以下（重算）。
+
+\begin{intuition}[换一种写法，星号就能直接读]
+把温度减去一个常数再进入回归，$\tilde T=T-\bar T$，模型的拟合与全部效应都不变，但 $\tilde T$ 的系数变成了 $\beta_T+2\beta_{T2}\bar T$，即 $\bar T$ 处的 long-run 边际效应，它的 $t$ 值就是所要的检验。去中心化没有增加信息，也不能消除共线性带来的不确定性，只是让报告出来的系数恰好是人们关心的那个量。
+\end{intuition}
+
+\subsection{第三步：delta method 与全州加总}
+
+$e^{\ell}-1$ 是 $\ell$ 的非线性函数，用 \index{delta method}delta method（德尔塔方法，用一阶泰勒展开近似非线性函数的方差）得到标准误 $e^{\hat\ell}\,\mathrm{se}(\hat\ell)$。据复现包，论文用 Stata 的 \texttt{nlcom} 逐县计算，long-run 升温 1\,$^\circ$C 的命令是：
+\begin{lstlisting}
+nlcom exp(_b[T] + _b[T_sq] + 2*Tbar*_b[T_sq]) - 1, post
+\end{lstlisting}
+（变量名由本讲义简写。）甲县的结果：long-run 为 $-6.5\%$，标准误 2.5；short-run 为 $-3.4\%$，标准误 1.7（重算）。95\% 区间取估计值加减 1.96 个标准误。
+
+随后按各县平均产量加权得到全州数字。正文没有交代全州的置信区间怎么算，复现包的做法是：\textbf{对各县的标准误也做同样的加权平均}，再加减 1.96 倍。
+
+\begin{pitfall}[标准误的加权平均不等于加权平均的标准误]
+\label{pit:wen-agg}
+设全州效应 $G=\sum_i w_ig_i$。它的标准误应由 $G$ 对系数的梯度计算：
+\begin{equation*}
+\Var(\hat G)\approx\Bigl(\sum_iw_ie^{\ell_i}\mathbf{a}_i\Bigr)'\mathbf{V}\Bigl(\sum_iw_ie^{\ell_i}\mathbf{a}_i\Bigr).
+\end{equation*}
+而 $\sum_iw_i\,\mathrm{se}(\hat g_i)$ 是它的上界，只有各县的估计误差完全正相关时才相等。各县共用同一组系数，误差确实高度相关，所以论文的做法偏保守，但偏得不多。本讲义重算全部 64 个效应（4 种作物、4 个 phase、两种升温、两种 response），论文口径的标准误中位数高出约 6\%，最多高出约三分之一，没有一个效应在 5\% 水平上的判断因此改变。最接近临界的是 wine grapes 的 bloom 升温 2\,$^\circ$C 的 long-run 效应，估计值 5.8\%：论文口径的标准误是 2.95，$z=1.96$，恰在 5\% 的边缘；按上式是 2.52，$z=2.29$。walnuts 的 dormancy 升温 1\,$^\circ$C，两种口径是 2.54 与 2.50，几乎没有差别。方向是安全的：论文报告为显著的效应不会因此变得不显著。
+\end{pitfall}
+
+\subsection{第四步：分清四个不同的检验}
+
+\begin{table}[htbp]
+\centering\small
+\caption{四个问题对应四个检验。末列为 walnuts 的 dormancy、甲县、升温 1\,$^\circ$C 的结果（本讲义据复现包重算）；第四行为该作物全部 4 个温度 penalty 的联合检验。}
+\label{tab:wen-tests}
+\begin{tabular}{@{}p{3.9cm}p{4.0cm}p{1.8cm}p{3.0cm}@{}}
+\toprule
+问题 & 原假设 & 涉及系数 & 结果 \\
+\midrule
+long-run 效应是否存在 & $\ell^{\mathrm{LR}}=0$ & $\beta_T,\beta_{T2}$ & $t=-2.54$，$p=0.011$ \\
+short-run 效应是否存在 & $\ell^{\mathrm{SR}}=0$ & 三个系数 & $t=-1.94$，$p=0.052$ \\
+有没有 adaptation & $\ell^{\mathrm{SR}}=\ell^{\mathrm{LR}}$，即 $\beta_{TPT}=0$ & $\beta_{TPT}$ & $t=1.35$，$p=0.176$ \\
+温度 penalty 整体是否需要 & 4 个 $\beta_{TPT,s}$ 全为 0 & 4 个 & Wald 检验，$p=0.601$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+第三行值得单独说明。由式~\ref{eq:wen-sr}，两种 response 之差是 $\beta_{TPT}$ 乘以一个已知数，所以在对数单产上，adaptation 的检验不涉及多个系数，就是 $\beta_{TPT}$ 自己的 $t$ 检验，与 $C$、$\bar T$ 的取值无关。多系数的问题只出现在前两行。
+
+\begin{pitfall}[一个显著、另一个不显著，不能推出两者有差别]
+\label{pit:wen-diff}
+almonds 的 maturity 是论文「harnessing adaptation」一说的依据：变暖在 long run 显著增产，在 short run 不显著（第~18 页）。但「两者有差别」要看 $\beta_{TPT,4}$：$-5.645$，标准误 3.382，$t=-1.67$，只在 10\% 水平显著；换成样条趋势后不显著，换成 year fixed effects 后连符号也变为正（Table~3 第 (3)、(4) 列，第~14 页）。作者的措辞是 ``some suggestive evidence''\citep[第~33 页]{wen2026climate}，转述时应保留这一分寸。对照 wine grapes 的 dormancy，$\beta_{TPT,1}=-3.196$，标准误 1.296，$t=-2.47$，在四种时间控制下都至少在 5\% 水平显著（第~15 页），「short-run 受损、long-run 已被 adaptation 抵消」的结论就稳固得多。
+
+反过来，不显著也不等于没有 adaptation。almonds 的 bloom，$100\beta_{TPT,2}=-0.600$，标准误 1.432，95\% 区间是 $-3.4$ 到 2.2。取 $\bar T=\bar\mu$，升温 2\,$^\circ$C 时 short-run 与 long-run 之差在 $-0.14$ 到 $0.09$ 个对数点之间（本讲义推算）。数据既不能证实 adaptation，也不能排除一个不小的 adaptation。
+\end{pitfall}
+
+\begin{ident}[由多个系数组成的效应：可搬用的计算]
+\label{id:wen-lincom}
+\texttt{b} 与 \texttt{V} 是系数与其协方差矩阵；\texttt{a} 每行是一个县的权重，即式~\ref{eq:wen-lr} 或~\ref{eq:wen-sr} 中各系数的乘数；\texttt{w} 是和为一的产量权重。代码由本讲义编写，标准误与参数自助法在模拟数据上核对一致。
+\begin{lstlisting}[language=Python]
+def effect(b, V, a, w):
+    g    = np.exp(a @ b)                # exp(log change), by county
+    est  = w @ (g - 1)                  # production-weighted effect
+    grad = (w * g) @ a                  # gradient of est w.r.t. b
+    return est, np.sqrt(grad @ V @ grad)
+\end{lstlisting}
+协方差矩阵的选择与上述步骤无关。论文用 Conley 标准误：空间相关取各作物县间距离的中位数为截断（据复现包，almonds、walnuts、wine grapes、other grapes 分别为 210、230、250、270~km，截断内等权），序列相关按 Bartlett 权重在整个 49 年内衰减。在线附录换用其他距离与年限，``the significance levels of few estimates change''\citep[在线附录第~3 页]{wen2026climate}。
+\end{ident}
+
+\textbf{本章重算数字的口径。}数据与变量构造取自复现包，county fixed effects 以组内去均值处理，Conley 协方差按复现包所附的 \texttt{ols\_spatial\_HAC} 程序的算法重写。Table~3 首选列的温度与降水系数、标准误以及 Figure~2 的点估计先行复现一致之后，才计算原文没有报告的量。
 
 \section{结果与解释}
 
-\begin{card}
-    short-run response, long-run response 结果的显著性估计。
-\end{card}
+\subsection{温度}
+
+表~\ref{tab:wen-table3} 摘出与主要结论有关的系数，表~\ref{tab:wen-fig2} 给出对应的效应。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Wen 等（2026）Table~3 摘录（第~13--17 页），首选设定（county fixed effects 加二次趋势）。被解释变量为对数单产；温度单位 $^\circ$C；括号内为 Conley 标准误；$^{*}p<0.1$，$^{**}p<0.05$，$^{***}p<0.01$。}
+\label{tab:wen-table3}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+作物 & phase & $10\beta_{T}$ & $100\beta_{T2}$ & $100\beta_{TPT}$ \\
+\midrule
+Almonds & Bloom & $4.714^{**}$ (2.370) & $-2.187^{**}$ (0.991) & $-0.600$ (1.432) \\
+Almonds & Maturity & $-11.122^{*}$ (5.894) & $2.625^{**}$ (1.274) & $-5.645^{*}$ (3.382) \\
+Walnuts & Dormancy & $1.993$ (1.365) & $-1.224^{*}$ (0.694) & $2.083$ (1.540) \\
+Wine grapes & Dormancy & $0.988$ (1.351) & $-0.503$ (0.662) & $-3.196^{**}$ (1.296) \\
+Wine grapes & Bloom & $1.826^{*}$ (1.064) & $-0.457$ (0.329) & $1.426^{*}$ (0.842) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{升温 1 与 2\,$^\circ$C 的全州加权平均效应（\%）。原文以 Figure~2（第~18 页）图示，没有列出数值；本表数值为本讲义据复现包按论文口径重算，括号内为论文口径的标准误（各县标准误的产量加权平均）。}
+\label{tab:wen-fig2}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Long-run} & \multicolumn{2}{c}{Short-run} \\
+作物 & phase & $+1\,^\circ$C & $+2\,^\circ$C & $+1\,^\circ$C & $+2\,^\circ$C \\
+\midrule
+Almonds & Bloom & $-7.6$ (2.5) & $-18.2$ (5.4) & $-8.4$ (2.1) & $-20.6$ (4.9) \\
+Almonds & Maturity & $15.7$ (6.0) & $41.3$ (16.5) & $7.1$ (4.6) & $8.3$ (13.8) \\
+Walnuts & Dormancy & $-6.6$ (2.5) & $-14.8$ (5.4) & $-3.5$ (1.7) & $-5.4$ (4.9) \\
+Wine grapes & Dormancy & $-0.6$ (2.0) & $-2.1$ (4.3) & $-5.1$ (1.6) & $-16.4$ (4.7) \\
+Wine grapes & Bloom & $3.3$ (1.3) & $5.8$ (3.0) & $5.6$ (1.9) & $13.7$ (5.4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Walnuts 的 dormancy。}long-run response 的顶点在 $0.1993/(2\times0.01224)=8.1\,^\circ$C（本讲义推算），甲县的 10.4\,$^\circ$C 已在顶点右侧，所以变暖减产。效应随 climate 而变：均值 9.0\,$^\circ$C 的县升温 1\,$^\circ$C 减产 3.3\%，不显著；11.5\,$^\circ$C 的县减产 9.0\%，显著（重算）。两处需要留意。其一，short-run 升温 2\,$^\circ$C 的效应不显著（$-5.4$，标准误 4.9），论文概括的「short run 与 long run 都减产」对 1\,$^\circ$C 成立，对 2\,$^\circ$C 只有 long-run 成立。其二，long-run 的损失大于 short-run，来自 $\beta_{TPT,1}$ 的正号。它不显著，合理的读法是「没有找到 adaptation 的证据」，而不是「调整之后损失更大」。
+
+\textbf{Almonds 的 bloom。}short-run 与 long-run 几乎相同，penalty 接近 0，论文据此认为没有显著的 adaptation（第~18 页）；这一判断的限度见易错点~\ref{pit:wen-diff}。
+
+\textbf{Almonds 的 maturity。}$\beta_{T2,4}>0$，long-run response 是开口向上的抛物线，最低点在 21.2\,$^\circ$C（推算），升温越多，增产加速越快。升温 2\,$^\circ$C 增产 41\% 这样的数字主要来自函数形式：该 phase 的 weather 偏离 climate 的标准差只有 0.61\,$^\circ$C（重算），2\,$^\circ$C 超出三个标准差。
+
+\textbf{Wine grapes。}dormancy 变暖在 short run 减产，long run 不显著，是全文证据最强的一处 adaptation。bloom 变暖增产，但 short-run 的增产大于 long-run，同样来自反常的正号。
+
+\textbf{Other grapes。}各 phase 的温度效应都不显著，与既有研究对鲜食葡萄的结论一致（第~19 页）。
+
+\subsection{降水}
+
+论文的结论是 short-run 与 long-run 没有差别，``indicating no significant adaptation in this aspect of perennial crop production''\citep[第~23 页]{wen2026climate}。读者翻看 Table~3 会发现一个看似矛盾的事实：首选设定下有四个降水 penalty 在 5\% 水平显著，almonds 的 bloom 甚至在 1\% 水平显著（$-8.168$，标准误 3.058，第~13 页）。矛盾出在量级上。almonds 的花期平均降水约 0.14~m，减少 20\% 是 $-0.028$~m，平方之后只有 0.0008，乘以 $-8.168$ 得到 $-0.006$，不到 1\%（本讲义推算，取 $\bar P=\bar\mu^P$）。所以更准确的说法是：降水的 penalty 在统计上存在，在论文考察的变化幅度内经济上可以忽略。
+
+主要的降水效应是（第~23 页）：花期降水减少使 almonds 增产；果实发育期降水减少使 walnuts 增产；wine grapes 在花期与发育期降水减少时减产，成熟期降水减少时略有增产。
+
+\subsection{稳健性检验}
+
+\begin{itemize}
+  \item \textbf{换温度度量。}式 (2) 的结果与式 (1) 一致，且 walnuts 成熟期变暖的 long-run 增产变得显著（第~19 页，Table~4）；换用最高温，结论一致（第~23 页）。
+  \item \textbf{换聚合窗口。}GSM 窗口的结果与对应的 phase 一致（第~22--23 页，Table~5）；换成日历季节，almonds 的花期效应消失（第~28--29 页）。
+  \item \textbf{大小年。}\index{biennial bearing}biennial bearing（大小年结果）检验在多数县不能拒绝「产量序列随机」，用 AR(1) 调整后结果相近（第~27--28 页）。
+  \item \textbf{延长样本。}用 PRISM 月度数据把样本前推到 1951 年，主要结论不变，估计更精确（第~29 页）。
+\end{itemize}
+
+\subsection{Projection}
+
+论文用 HadGEM2-ES 模式在 RCP~4.5 情景下的数据，计算 2050 年相对 2019 年的变化（第~31 页）。with adaptation 用 long-run 公式，其中 weather 方差的变化以 $\beta_2+\beta_3$ 为系数计入；without adaptation 再加一项 $\beta_3(\mu_{2050}-\mu_{2019})^2$（式 (5)(6)，与 \chref{ch:merel-gammans-2021} 的式~\ref{eq:cca-cf} 相同）。四个 phase 的温度与降水同时变化，所以这里的标准误涉及全部 24 个系数，仍由 \texttt{nlcom} 计算（据复现包）。
+
+\begin{table}[htbp]
+\centering\small
+\caption{2050 年相对 2019 年单产的 projection（\%），括号内为 95\% 置信区间。对应 Figure~6（第~31 页）；almonds 的 with adaptation 见正文第~33 页，其余数值取自复现包中的作图数据。}
+\label{tab:wen-proj}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & With adaptation & Without adaptation \\
+\midrule
+Almonds & 38.6（2.9，74.3） & 24.9（$-0.1$，49.9） \\
+Walnuts & $-6.1$（$-18.8$，6.6） & $-4.4$（$-19.8$，11.0） \\
+Wine grapes & $-5.7$（$-16.0$，4.6） & $-0.7$（$-10.5$，9.1） \\
+Other grapes & $-0.7$（$-13.7$，12.3） & $-1.9$（$-12.0$，8.2） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+只有 almonds 的增产显著，区间也很宽。walnuts 与 wine grapes 的 with adaptation 反而比 without adaptation 更差，这在理论上不应出现，是正的 penalty 系数代入公式的直接结果（本讲义的评注）。这两种作物的两列之差不宜解释为 adaptation 的价值。
+
+\section{机制与讨论：adaptation 的维度}
+
+climate penalty 只给出 adaptation 的总量，不说明来自什么行动。论文第 6.5 节用三个代理变量探索：灌溉面积占比、收获面积、未结果面积占比。每个变量按样本中位数分成高低两组，与 almonds 花期或 walnuts 休眠期的温度及其平方项交互（第~30 页）。结果是：未结果面积占比较高的 walnuts 县不受休眠期变暖影响，占比较低的县受损；almonds 的组间差别方向相似但不显著（第~30 页）。未结果面积反映近年的新种植，可能伴随品种与种植方式的更新，论文据此认为扩张带来的新技术可能减轻了损失，并把它称为 suggestive evidence（第~30 页）。
+
+这些代理变量不是随机分配的，新种植多的县在其他方面也可能不同，论文也说明它们 ``may not be direct adaptations to climate''\citep[第~30 页]{wen2026climate}。
+
+\section{局限与批评}
+
+论文自己承认的（第~34 页）：没有刻画品质，这对 wine grapes 尤其重要；phase 的划分较粗，各县相同，可能带来方向不明的测量误差；物候会随 climate change 移动，历史上合适的 phase 未必适用于未来；没有处理 phase 内部的交互，例如 dormancy 后段其实也需要一定的热量。
+
+后续文献的批评与发展，待补。
+
+本讲义的评注（汇总前文）：
+\begin{itemize}
+  \item grid search 用样本内 RSS，没有沿用所引方法的 cross-validation；Table~5 的标准误没有计入窗口选择。
+  \item 16 个温度 penalty（4 种作物各 4 个）里有 8 个为正。对 wine grapes 两个显著的正号，共线性的解释与 VIF 不符。
+  \item 「没有 adaptation」多数是没有检出，不是证实为零；「harnessing adaptation」只有 10\% 水平的支持。
+  \item projection 只用一个 climate 模式与一个情景，置信区间只反映系数的抽样误差，没有计入 climate 模式之间的差异。
+\end{itemize}
+这些意见影响的是 adaptation 部分。「冬季与花期变暖在 long-run 口径下减产」只依赖 $\beta_T$ 与 $\beta_{T2}$，在式 (1)、式 (2) 与去掉降水 penalty 的设定下都成立，是全文最稳固的结论。
+
+\section{在本领域脉络中的位置}
+
+论文回答的旧问题：climate penalty model 能否用于不能逐年调整的作物。答案是可以估计，但多数 phase 检不出 adaptation，这与多年生作物调整缓慢的特点相符。它用的路线：估计框架来自 \chref{ch:merel-gammans-2021}；窗口选择来自 \citet{li2022timing}；按生育阶段设变量的想法与 \chref{ch:da-et-al-2024} 相同，后者按季节选温度阈值，这里按 phase 选月份。与 Application 1 对照，两篇都在 penalty term 较多时遇到反常的正号，Da 等的对策是只保留两个，Wen 等则全部保留并讨论原因。
+
+它留下的新问题：penalty term 在多个相关变量下如何取舍，本章给出了一种诊断顺序，尚无通行做法；移动的 climate 应取多长的窗口；对以品质为目标的作物，以单产为对象的 penalty 应如何解释。本章在 \chref{ch:info-climate-change-adaptation} 的时间线、方法线、发现线与速查表中均有登记。
+
+% 章末参考文献（只列本章引用的条目），勿删
+\chapterrefs

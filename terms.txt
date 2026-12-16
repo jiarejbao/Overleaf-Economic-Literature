@@ -25,6 +25,13 @@ growing season	生长季	作物从播种到收获的时期；各研究取的月�
 degree-days	度日	作物累积热量暴露的度量：温度超出基点的度数按日累积（术语来自农学与气象学；又称生长度日）
 freezing degree-days	冰冻度日	低于 0°C 部分的度日累积（Da et al. 2024 的 Frez 变量）
 temperature bins	温度区间变量	各温度区间内的时间长度（天数或小时数），与 degree-days 的累积对象不同
+perennial crop	多年生作物	种植一次连续收获多年、品种与地点难以逐年更换的作物
+phenological phase	物候期	一年之内按作物生长发育状态划分的阶段（Wen et al. 2026 分 dormancy、bloom、fruit development、fruit maturity）
+chilling accumulation	低温累积	解除休眠所需的低温暴露累积；度量有 chilling hours、chilling units、chilling portions
+chilling hours	低温时数	温度在 0--7.2°C 之间的小时数（随 Wen et al. 2026）
+black frost	黑霜	低温而无积雪覆盖时的霜冻；Da et al. 2024 仿 Schmitt et al. 2022，累积日最低温度低于样本第 1 百分位且积雪不足 5 cm 的日子
+biennial bearing	大小年结果	果树高产年与低产年交替的现象
+moving average	移动平均	Wen et al. 2026 用此前 20 年 weather 的移动平均代表 climate
 dose-response function	剂量—反应函数	E[Y|c]=f(c)，结果对 climate 变量取值的函数关系（随 Hsiang 2016）
 
 # —— adaptation 与两种 response ——
@@ -60,6 +67,11 @@ projection	情景推算	把估计的响应函数代入 climate 情景算出的�
 damage function	损害函数	把全球温度变化映射为经济损失的函数（Burke, Hsiang & Miguel 2015 与 IAM 文献）
 
 # —— 计量概念 ——
+residual sum of squares	残差平方和	缩写 RSS；Da et al. 2024 用两个面板回归的 RSS 之比计算 climate 趋势的份额
+grid search method	网格搜索法	遍历候选聚合窗口、按拟合准则选窗口（Li & Ortiz-Bobea 2022 用样本外 MSE；Wen et al. 2026 用样本内 RSS）
+cross-validation	交叉验证	留出部分样本评价预测误差；面板数据中宜按整年留出
+delta method	德尔塔方法	用一阶泰勒展开近似系数的非线性函数的方差
+variance inflation factor	方差膨胀因子	一个回归元能被其余回归元线性解释的程度，缩写 VIF
 identification	识别	待估对象能否由数据的某种变异唯一确定；作名词用英文，动词「识别」仍用中文
 specification	设定	回归方程的函数形式、控制变量与 fixed effects 的具体选择
 data-generating process	数据生成过程	产出如何由 weather、climate 与 adaptation 行为生成的设定，缩写 DGP ?
