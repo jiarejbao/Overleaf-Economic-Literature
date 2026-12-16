@@ -4,8 +4,16 @@
 \section{这是什么正文？}
 本part撰写 cliamte change adaptation and maize production 论文正文，从数据搜集开始写起，逐步成稿。
 
+\section{预备知识}
+玉米的种植范围，耕地熟制。
+
 \section{Data and Variables Construction}
 \subsection{Data Source}
+1、单产数据来自 中国农业科学院商业统计资料，原始数据分辨率未知、含义未知；暂时推测原始数据是年度-县级-单季平均产量，单位是 t/ha，吨/公顷；时间范围是 1981--2015年，缺少2012年数据，共34年；空间范围是 31 个省级行政区（不含港澳台），2847个县级单位。玉米品种是否一致？产量指玉米脱离后产量/脱粒前产量。
+
+2、温度，降水数据来自 ERA5 （全称是？开源网址是？），原始数据分辨率 0.25 degree 网格，变量有 日最高温、日最低温、日降水量；本研究取 4~9 月原始数据聚合构造相应变量。
+
+3、未来气候数据来自CMIP6（全称是？开源网址是？）
 
 \subsection{Variables Construction}
 
@@ -15,14 +23,14 @@ precip_mm,gdd27,hdd27,gdd28,hdd28,gdd29,hdd29,gdd30,hdd30,
 valid_years,sample_m5,sample_m10,sample_m15,
 ln_yield,p,mu_p,g27,h27,mu_g27,mu_h27,g28,h28,mu_g28,mu_h28,g29,h29,mu_g29,mu_h29,g30,h30,mu_g30,mu_h30
 
-1、Resolution: County\_c \times Year\_t，空间范围 province 11~64 个省，XX 个县；时间范围 1984~2014 个年份；
+1、Resolution and Range: 从来源面板到 M5/M10/M15 数据。
+County\_c \times Year\_t，空间范围 province 11~64 个省，XX 个县；时间范围 1984~2014 个年份；
 
-年份完整的县域有 XX 个；
 
 2、Dependent Variables
 yield\_t\_ha, yield\_recovered, ln\_yield 前者数据来源于XXX，是每个县域每年的所有季的亩产总和/平均一季的亩产；yield\_recovered 是虚拟变量，表示某个产量是真实数据0或者插值数据1；ln\_yield 是产量的对数化形式。
 
-以上 ln\_yield 用在 baseline regressions, yield\_t\_ha 用在 robust1 regressions中。
+以上 ln\_yield 用在 baseline regressions。
 
 3、Expressive Variables
 precip_mm,gdd27,hdd27,gdd28,hdd28,gdd29,hdd29,gdd30,hdd30,
@@ -30,23 +38,49 @@ p,mu_p,g27,h27,mu_g27,mu_h27,g28,h28,mu_g28,mu_h28,g29,h29,mu_g29,mu_h29,g30,h30
 降水量数据、温度数据来源是？原始数据的分辨率是？
 合并到 county-year 分辨率的方法是，逐级聚合过程中的变量描述性统计是？
 
-gdd, hdd 的含义是，构造逻辑是？
+gdd, hdd 的含义是？
 
-gdd/hdd 不同的温度阈值标准 27, 28, 29, 30 的选取标准是？有严格的best fit步骤吗？还是只做 baseline 和robust 区分？
+构造逻辑是？ 数学公式，以及 Python Code。
 
-mu\_ 参数的含义是？作为 baseline or robust?
+聚合逻辑是？加权聚合。数学公式，以及 Python Code。
+
+\begin{card}
+    温度阈值的选取规则：candidate tuple(27, 28, 29, 30);
+    按照 R^2 选择，best fit 是？
+\end{card}
+
+计算 M5/M10/M15 对应的不同 mu\_ 值。
+
+baseline 中选取 M5 \times threshold = 28;
+Robust 1: M10, M15
+Robust 2: threshold = 27, 29, 30.
 
 4、Controlled Variables
 当前 panel table 中并没有控制变量。
 
 5、fixed effect
-baseline 的 fe 和稳健性标准误形式是？
-robust 的fe和稳健性标准误形式是？
+baseline 的 fe 和稳健性标准误形式是 县固定效应 + 全国线性和平方趋势。
+robust 3: 县 + 年份固定效应；
+Robust 4: 县 + 年份固定效应 + 分省线性和平方趋势
+
+\subsection{Summary Statistics}
+1、M5描述性统计表
+
+2、M5平均产量 4.55 t/ha，平均 600 斤/亩，按year/province绘制平均产量统计图。
 
 \section{Model Identification}
+\subsection{Reduced Form}
+FE: 数学公式 + Python Code + Results表格
+
 \subsection{baseline model}
+CPH: 数学公式 + Python Code + Results表格
+
 model identification + variable definition + data range
 
 coefficient intepretion
 
+\subsection{Robust 0: full pernalty terms}
+数学公式 + Python Code + Results表格
+
 \subsection{robust experiment design}
+Robust 3,4 的 数学公式与baseline不同，列出更新的数学公式 + Python Code。列出各个 Robust experiments 的 results tables。
