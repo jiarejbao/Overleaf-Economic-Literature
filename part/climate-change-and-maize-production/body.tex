@@ -1,86 +1,689 @@
+% 论文正文: 气候变化适应与中国玉米单产（数据、变量构造、Model Identification）
+% 结果来源: code/run_identification.py 与 code/plot_yield.py，输出在 results/bao-12-16/。
+%          正文表格的数字取自该目录 tables/ 下的 CSV；重跑后须同步更新。
+% 体例注记: 正文里的 Python 片段是项目代码的精简版，已与 code/ 下的原程序核对，系数与标准误一致。
+%          标【待确认】者为项目资料没有给出答案的事实，定稿前须向数据提供者核实。
+% 提纲: bjr（2026-12-16）；据提纲补全: 2026-12-16（Claude 协助起草，待 bjr 审订）
+
 \chapter{Climate Change Adaptation and Maize Production}
+\label{ch:maize-body}
 \chdate{2026-12-16}{2026-12-16}
 
 \section{这是什么正文？}
-本part撰写 cliamte change adaptation and maize production 论文正文，从数据搜集开始写起，逐步成稿。
+本 part 撰写 climate change adaptation and maize production 论文正文，从数据搜集开始写起，逐步成稿。当前一稿包括数据来源、变量构造、描述统计与 Model Identification。标有\textbf{【待确认】}之处，项目资料没有给出答案，须核实后定稿。
 
 \section{预备知识}
-玉米的种植范围，耕地熟制。
+\subsection{玉米的种植范围与季型}
+玉米在中国分布很广，季型随地区而变。春玉米通常 4 月播种、9 月下旬收获，集中在东北、西北内陆和西南山区；夏玉米 6 月播种，生长期略短，主产于黄淮海平原；秋玉米主要种在南方和西南的山区；冬玉米只见于热带地区，数量很少 \citep[第~5 页]{wang2024adaptation}。按面积计，北方春玉米区 99\%、西南山地玉米区 89\% 的玉米是春玉米，黄淮海夏玉米区 99\% 是夏玉米 \citep{zhao2018average}。
+
+\subsection{耕地熟制}
+耕地熟制指同一块耕地一年收获几季作物，与「玉米一年种几季」是两件事。黄淮海平原实行冬小麦与夏玉米一年两熟，其中玉米只占一季。一年能种春、秋两季玉米的主要是两广和云南南部。表~\ref{tab:maize-region} 按区域归纳。
+
+\begin{table}[htbp]
+\centering\small
+\caption{玉米季型与耕地熟制的区域差异}
+\label{tab:maize-region}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.4cm}p{2.6cm}p{2.9cm}p{2.3cm}p{2.0cm}r@{}}
+\toprule
+区域 & 省份 & 玉米季型 & 耕地熟制 & 播收期 & 样本占比 \\
+\midrule
+东北及内蒙古 & 黑、吉、辽、蒙 & 一季春玉米 & 一年一熟 & 4/5--9 月 & 14.9\% \\
+西北及黄土高原 & 晋、陕、甘、宁、青 & 一季，春玉米为主 & 一年一熟为主 & 4/5--9 月 & 12.1\% \\
+黄淮海 & 京、津、冀、鲁、豫 & 一季，夏玉米为主 & 一年两熟 & 6--9/10 月 & 22.5\% \\
+苏皖 & 苏、皖 & 一季，夏玉米为主 & 一年两熟为主 & 6--9/10 月 & 7.1\% \\
+西南 & 川、渝、黔、滇 & 一季春玉米为主 & 一年一至三熟 & 3/4--8/9 月 & 18.9\% \\
+南方 & 沪、浙、闽、赣、鄂、湘、粤、桂 & 多为一季；两广可种春、秋两季 & 一年两至三熟 & 春 2/3--7 月，秋 7/8--11 月 & 24.6\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.97\textwidth}\footnotesize
+注：样本占比为 M5 样本中各区域县年观测的比重。省份归类、熟制与播收期是本研究依农学常识所作的归纳，【待确认】。
+\end{minipage}
+\end{table}
+
+熟制对本研究有两点影响。第一，两季地区的单产是各季平均还是全年合计，取决于统计口径，见下文单产数据的说明。第二，本研究统一用 4--9 月的 weather 构造变量，这一窗口与北方春玉米最吻合；对夏玉米，4--5 月的高温发生在播种之前；对华南秋玉米，10--11 月没有覆盖。窗口与实际生长季不一致，会给高温变量带来测量误差。
 
 \section{Data and Variables Construction}
 \subsection{Data Source}
-1、单产数据来自 中国农业科学院商业统计资料，原始数据分辨率未知、含义未知；暂时推测原始数据是年度-县级-单季平均产量，单位是 t/ha，吨/公顷；时间范围是 1981--2015年，缺少2012年数据，共34年；空间范围是 31 个省级行政区（不含港澳台），2847个县级单位。玉米品种是否一致？产量指玉米脱离后产量/脱粒前产量。
+\textbf{1、玉米单产。}单产来自中国农业科学院商业统计资料【待确认：资料的正式名称】，是县级年度数据，单位为吨/公顷（t/ha）。时间范围是 1981--2015 年，缺 2012 年，共 34 年。来源面板有 2,847 个县级单位，其中 2,846 个属于 31 个省级行政区（不含港澳台），另有 1 个台湾地区代码，没有单产记录；有单产记录的县为 2,647 个。
 
-2、温度，降水数据来自 ERA5 （全称是？开源网址是？），原始数据分辨率 0.25 degree 网格，变量有 日最高温、日最低温、日降水量；本研究取 4~9 月原始数据聚合构造相应变量。
+原始资料没有说明单产的口径，本研究暂按「单季平均产量」理解。依据是国家统计局的指标解释：凡在本日历年度内收获的作物都计入播种面积，因此一年种两季玉米的耕地，面积计两次，总产量除以播种面积得到的是各季的平均，而不是合计；谷物产量按脱粒后的原粮计算\footnote{国家统计局《中国统计年鉴 2021》第十二篇「主要统计指标解释」，\url{https://www.stats.gov.cn/sj/ndsj/2021/html/zb12.htm}。}。若单产资料沿用这一口径，所指即为脱粒后的籽粒产量【待确认】。数据不区分玉米品种，也不区分春玉米与夏玉米。
 
-3、未来气候数据来自CMIP6（全称是？开源网址是？）
+\textbf{2、温度与降水。}weather 数据来自 ERA5，即欧洲中期天气预报中心（ECMWF）第五代全球大气再分析资料（fifth generation ECMWF atmospheric reanalysis）\citep{hersbach2020era5}，可在 Copernicus Climate Data Store 免费下载\footnote{逐小时数据：\url{https://cds.climate.copernicus.eu/datasets/reanalysis-era5-single-levels}；逐日统计产品：\url{https://doi.org/10.24381/cds.4991cf48}。}。格点分辨率为 $0.25^\circ\times0.25^\circ$，所用变量是日最高温、日最低温和降水量。本研究取每年 4 月 1 日至 9 月 30 日（183 天）的数据构造变量。县年降水序列由导师预先整理，项目代码从县年数据开始使用，网格降水的聚合方法【待确认】。
+
+\textbf{3、未来气候。}未来情景来自 CMIP6，即第六次国际耦合模式比较计划（Coupled Model Intercomparison Project Phase 6）\citep{eyring2016overview}，经 Earth System Grid Federation（ESGF）开放下载\footnote{数据入口：\url{https://wcrp-cmip.org/cmip-data-access/}。}。本研究使用五个模式（BCC-CSM2-MR、GFDL-ESM4、HadGEM3-GC31-MM、IPSL-CM6A-LR、MIROC6）的日最高温与日最低温。这部分数据只用于预测，不进入本章的回归。
 
 \subsection{Variables Construction}
+\textbf{1、Resolution and range。}观测单位是县 $i\times$ 年 $t$。表~\ref{tab:maize-flow} 列出从来源面板到回归样本的每一步。baseline 样本 M5 要求一个县累计至少有 5 个有效年份，不要求连续；M10、M15 相应要求 10 年和 15 年。三个样本都覆盖 28 个省级行政区（不含海南、西藏、新疆）和 1981--2015 年中的 34 个年份。面板高度不平衡，34 年全部有效的县只有 17 个。
 
-county,province,year,
-yield_t_ha,yield_recovered,
-precip_mm,gdd27,hdd27,gdd28,hdd28,gdd29,hdd29,gdd30,hdd30,
-valid_years,sample_m5,sample_m10,sample_m15,
-ln_yield,p,mu_p,g27,h27,mu_g27,mu_h27,g28,h28,mu_g28,mu_h28,g29,h29,mu_g29,mu_h29,g30,h30,mu_g30,mu_h30
+\begin{table}[htbp]
+\centering\small
+\caption{从来源面板到回归样本}
+\label{tab:maize-flow}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+步骤 & 县年观测 & 县 \\
+\midrule
+来源面板（1980--2015 年，含单产缺失） & 102,492 & 2,847 \\
+去掉海南、西藏、新疆 & 95,400 & 2,650 \\
+接入补回记录，保留单产为正的观测 & 51,166 & 2,516 \\
+单产上下各截去 1\% & 50,142 & 2,513 \\
+weather 变量完整（FULL） & 48,923 & 2,440 \\
+有效年份不少于 5 年（M5，baseline） & 48,499 & 2,279 \\
+有效年份不少于 10 年（M10） & 46,203 & 1,939 \\
+有效年份不少于 15 年（M15） & 40,812 & 1,526 \\
+\bottomrule
+\end{tabular}
 
-1、Resolution and Range: 从来源面板到 M5/M10/M15 数据。
-County\_c \times Year\_t，空间范围 province 11~64 个省，XX 个县；时间范围 1984~2014 个年份；
+\vspace{4pt}
+\begin{minipage}{0.85\textwidth}\footnotesize
+注：截尾在合并样本上进行，界限为 0.484 与 9.890 吨/公顷。M5、M10、M15 均由 FULL 按整县筛选得到，依次嵌套。
+\end{minipage}
+\end{table}
 
+\textbf{2、Dependent variable。}被解释变量是玉米单产的自然对数 \texttt{ln\_yield}，所有回归都使用它。\texttt{yield\_t\_ha} 是对应的单产水平值。\texttt{yield\_recovered} 是虚拟变量，取 1 表示该记录依历史县码对应补回，取 0 表示来源面板原有记录。补回的共 244 条，涉及 18 个县、1981--2000 年；它们是真实观测，不是插值，进入 M5 的有 234 条。
 
-2、Dependent Variables
-yield\_t\_ha, yield\_recovered, ln\_yield 前者数据来源于XXX，是每个县域每年的所有季的亩产总和/平均一季的亩产；yield\_recovered 是虚拟变量，表示某个产量是真实数据0或者插值数据1；ln\_yield 是产量的对数化形式。
+\textbf{3、Explanatory variables。}表~\ref{tab:maize-dict} 汇总变量定义。
 
-以上 ln\_yield 用在 baseline regressions。
+\begin{table}[htbp]
+\centering\small
+\caption{变量定义}
+\label{tab:maize-dict}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{4.3cm}lp{7.6cm}@{}}
+\toprule
+面板字段 & 符号 & 定义与单位 \\
+\midrule
+\texttt{ln\_yield} & $\ln y_{it}$ & 玉米单产（吨/公顷）的自然对数 \\
+\texttt{gdd28}，\texttt{g28} & $G_{it}$ & 4--9 月 8--28\,$^\circ$C 的度日；\texttt{g28} 以 1,000\,$^\circ$C$\,\cdot$日为单位 \\
+\texttt{hdd28}，\texttt{h28} & $H_{it}$ & 4--9 月超过 28\,$^\circ$C 的度日；\texttt{h28} 以 10\,$^\circ$C$\,\cdot$日为单位 \\
+\texttt{precip\_mm}，\texttt{p} & $P_{it}$ & 4--9 月总降水；\texttt{p} 以 1,000 毫米为单位 \\
+\texttt{mu\_g28}，\texttt{mu\_h28}，\texttt{mu\_p} & $\mu^G_i,\mu^H_i,\mu^P_i$ & 本县 climate：$G$、$H$、$P$ 在有效年份上的均值 \\
+\texttt{valid\_years} & & 本县有效年份数 \\
+\texttt{sample\_m5}，\texttt{sample\_m10}，\texttt{sample\_m15} & & 是否进入相应样本 \\
+\bottomrule
+\end{tabular}
 
-3、Expressive Variables
-precip_mm,gdd27,hdd27,gdd28,hdd28,gdd29,hdd29,gdd30,hdd30,
-p,mu_p,g27,h27,mu_g27,mu_h27,g28,h28,mu_g28,mu_h28,g29,h29,mu_g29,mu_h29,g30,h30,mu_g30,mu_h30
-降水量数据、温度数据来源是？原始数据的分辨率是？
-合并到 county-year 分辨率的方法是，逐级聚合过程中的变量描述性统计是？
+\vspace{4pt}
+\begin{minipage}{0.97\textwidth}\footnotesize
+注：温度变量另有 27、29、30\,$^\circ$C 三个版本，字段名中的 28 相应替换。回归使用缩放后的 $G$、$H$、$P$。
+\end{minipage}
+\end{table}
 
-gdd, hdd 的含义是？
+\emph{GDD 与 HDD 的含义。}degree-days（度日）是温度超过某一基点的度数按日累积的结果。GDD 记录 8\,$^\circ$C 到高温阈值 $k$ 之间的有效热量，HDD 记录超过 $k$ 的高温热量，单位都是 $^\circ$C$\,\cdot$日。例如全天保持 30\,$^\circ$C，以 28\,$^\circ$C 为阈值，这一天贡献 20 个 GDD 和 2 个 HDD。HDD 同时包含高温的强度与持续时间，不是高温天数。
 
-构造逻辑是？ 数学公式，以及 Python Code。
+\emph{构造逻辑。}用日最低温 $T^{\min}$ 与日最高温 $T^{\max}$ 把一天的温度近似为正弦曲线。记 $M=(T^{\max}+T^{\min})/2$，$A=(T^{\max}-T^{\min})/2$，则一天之内超过 $c$ 的度日为
+\begin{equation}
+D_c=
+\begin{cases}
+0, & T^{\max}\le c,\\
+M-c, & T^{\min}\ge c,\\
+\dfrac{1}{\pi}\Bigl[(M-c)\arccos z+A\sqrt{1-z^2}\Bigr],\quad z=\dfrac{c-M}{A}, & T^{\min}<c<T^{\max}.
+\end{cases}
+\label{eq:maize-hinge}
+\end{equation}
+第三行处理的是温度在一天之内穿过 $c$ 的情形，日均温低于 $c$ 的日子也可能有正的 $D_c$。网格 $g$ 在 $t$ 年的生长季度日为
+\begin{equation}
+\mathrm{HDD}^{k}_{gt}=\sum_{d=\text{4/1}}^{\text{9/30}}D_{k,gdt},\qquad
+\mathrm{GDD}^{k}_{gt}=\sum_{d=\text{4/1}}^{\text{9/30}}\bigl(D_{8,gdt}-D_{k,gdt}\bigr).
+\label{eq:maize-dd}
+\end{equation}
+由式~\ref{eq:maize-dd}，$\mathrm{GDD}^k+\mathrm{HDD}^k$ 对任何 $k$ 都相同，换阈值只改变同一份热量在两者之间的划分。
 
-聚合逻辑是？加权聚合。数学公式，以及 Python Code。
+\begin{lstlisting}[language=Python]
+def sine_hinge(lo, hi, c):
+    """Daily degree-days above c, from a sine path between lo and hi."""
+    mid, amp = (lo + hi) / 2, (hi - lo) / 2
+    out = np.where(lo >= c, mid - c, 0.0)
+    k = (lo < c) & (hi > c)                       # path crosses c
+    z = (c - mid[k]) / amp[k]
+    out[k] = ((mid[k] - c) * np.arccos(z) + amp[k] * np.sqrt(1 - z**2)) / np.pi
+    return out
 
-\begin{card}
-    温度阈值的选取规则：candidate tuple(27, 28, 29, 30);
-    按照 R^2 选择，best fit 是？
-\end{card}
+base = sine_hinge(tmin, tmax, 8)                  # arrays: cell x day
+hdd = {k: sine_hinge(tmin, tmax, k) for k in (27, 28, 29, 30)}
+gdd = {k: base - hdd[k] for k in hdd}
+\end{lstlisting}
 
-计算 M5/M10/M15 对应的不同 mu\_ 值。
+\emph{聚合逻辑。}县级值是网格值的加权平均，权重是网格与县界相交面积的比例：
+\begin{equation}
+\mathrm{HDD}^{k}_{it}=\sum_g w_{ig}\,\mathrm{HDD}^{k}_{gt},\qquad
+w_{ig}=\frac{|\mathcal{A}_i\cap\mathcal{A}_g|}{\sum_{g'}|\mathcal{A}_i\cap\mathcal{A}_{g'}|},
+\label{eq:maize-weight}
+\end{equation}
+GDD 同理。权重按经纬度坐标计算面积，不使用人口或玉米种植面积。聚合的顺序是先在网格上计算度日，再汇总到县。度日是温度的非线性函数，若先把温度平均到县，县内较热网格的高温会被较冷网格抵消，HDD 会被低估。
 
-baseline 中选取 M5 \times threshold = 28;
-Robust 1: M10, M15
-Robust 2: threshold = 27, 29, 30.
+\begin{lstlisting}[language=Python]
+from shapely.geometry import box
 
-4、Controlled Variables
-当前 panel table 中并没有控制变量。
+def county_weights(county, cells):                # cells: centres (lon, lat)
+    f = np.array([county.intersection(
+            box(x - .125, y - .125, x + .125, y + .125)).area for x, y in cells])
+    return f / f.sum()
 
-5、fixed effect
-baseline 的 fe 和稳健性标准误形式是 县固定效应 + 全国线性和平方趋势。
-robust 3: 县 + 年份固定效应；
-Robust 4: 县 + 年份固定效应 + 分省线性和平方趋势
+w = county_weights(county, cells)
+HDD28 = w @ hdd[28].sum(axis=1)                   # sum over days, then over cells
+GDD28 = w @ gdd[28].sum(axis=1)
+\end{lstlisting}
+
+项目只保存县年结果，网格与日尺度的描述统计须从 ERA5 原始数据重新计算，本稿暂缺。
+
+\begin{ident}[温度阈值的选取规则]
+\label{id:maize-threshold}
+候选阈值为 $k\in\{27,28,29,30\}\,^\circ$C。四个候选下的回归样本、被解释变量和回归元个数都相同，因此可以直接比较 $R^2$。M5 样本、县 fixed effects 加全国二次趋势下的结果是：
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & 27\,$^\circ$C & 28\,$^\circ$C & 29\,$^\circ$C & 30\,$^\circ$C \\
+\midrule
+FE，$R^2$ & 0.50400 & 0.50409 & 0.50416 & 0.50421 \\
+CPH，$R^2$ & 0.50410 & 0.50416 & 0.50420 & 0.50422 \\
+CPA，$R^2$ & 0.50446 & 0.50455 & 0.50464 & 0.50471 \\
+FE，partial $R^2$ & 0.00645 & 0.00663 & 0.00678 & 0.00686 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+按 $R^2$ 选择，best fit 是 30\,$^\circ$C。这一排序在全部 36 种组合中都成立（3 个模型 $\times$ 4 个样本 $\times$ 3 种时间控制）。但差别极小：FE 的 $R^2$ 在 28 与 30\,$^\circ$C 之间只差 0.00012，并且 30\,$^\circ$C 是候选集合的上端点，$R^2$ 在集合内没有出现内部最大值。
+
+baseline 仍取 28\,$^\circ$C，理由来自文献而不是本样本的拟合优度。Wang 等研究中国玉米时用 Bayesian Information Criterion 在数据中选取阈值，得到 28\,$^\circ$C，基温同样取 8\,$^\circ$C \citep[第~8、10 页]{wang2024adaptation}；另一项中国研究得到 29\,$^\circ$C（Chen 等，2016，转引自 \citealp[第~10 页]{chen2023differentiated}）。27、29、30\,$^\circ$C 放入 Robust~2。
+\end{ident}
+
+\emph{climate 变量 $\mu$。}$\mu_i$ 是本县 weather 在有效年份上的均值，代表当地长期的 climate，在县内不随年份变化：
+\begin{equation}
+\mu^H_i=\frac{1}{|\mathcal{T}_i|}\sum_{t\in\mathcal{T}_i}H_{it},
+\label{eq:maize-mu}
+\end{equation}
+其中 $\mathcal{T}_i$ 是 $i$ 县在 FULL 样本中的有效年份集合。
+\begin{lstlisting}[language=Python]
+d['mu_h28'] = d.groupby('county')['h28'].transform('mean')    # FULL sample
+m5 = d[d['sample_m5'] == 1]                                   # then drop counties
+\end{lstlisting}
+M5、M10、M15 按整县取舍，保留下来的县不损失任何年份，所以同一个县的 $\mu_i$ 在三个样本中完全相同。表~\ref{tab:maize-mu} 中各样本的差别只来自县的构成。$\mu_i$ 不单独进入回归，只用来构造 climate penalty。
+
+\begin{table}[htbp]
+\centering\small
+\caption{各样本的 climate 变量：县级 $\mu_i$ 的均值（标准差）}
+\label{tab:maize-mu}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & M5 & M10 & M15 \\
+\midrule
+县数 & 2,279 & 1,939 & 1,526 \\
+$\mu^P$ & 874.9（359.6） & 872.7（350.8） & 868.7（348.4） \\
+$\mu^G$，27\,$^\circ$C & 2,355.9（595.9） & 2,379.1（539.5） & 2,355.5（526.9） \\
+$\mu^H$，27\,$^\circ$C & 116.7（91.4） & 117.5（88.8） & 110.2（82.4） \\
+$\mu^G$，28\,$^\circ$C & 2,390.8（617.0） & 2,414.1（560.0） & 2,388.7（545.9） \\
+$\mu^H$，28\,$^\circ$C & 81.8（68.0） & 82.5（66.4） & 77.1（61.5） \\
+$\mu^G$，29\,$^\circ$C & 2,417.3（633.9） & 2,440.7（576.5） & 2,413.7（561.0） \\
+$\mu^H$，29\,$^\circ$C & 55.3（49.0） & 56.0（48.2） & 52.0（44.5） \\
+$\mu^G$，30\,$^\circ$C & 2,436.8（646.9） & 2,460.2（589.3） & 2,432.1（572.8） \\
+$\mu^H$，30\,$^\circ$C & 35.8（34.1） & 36.4（33.7） & 33.6（31.0） \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.8\textwidth}\footnotesize
+注：每个县一个观测。降水单位为毫米，GDD 与 HDD 单位为 $^\circ$C$\,\cdot$日。
+\end{minipage}
+\end{table}
+
+\textbf{4、Control variables。}面板中没有灌溉、化肥、农机等社会经济控制变量。回归控制的 weather 变量是 $G$、$G^2$、$P$ 和 $P^2$。
+
+\textbf{5、Fixed effects 与标准误。}baseline 使用县 fixed effects 加全国线性和平方趋势。标准误按县聚类（CR1 小样本修正，$t$ 分布自由度为县数减 1），允许同一县各年的误差任意相关；另报告按省聚类的 $p$ 值作为补充，自由度为 27。所有县年观测等权。表~\ref{tab:maize-design} 列出全部实验，每个 Robust 只改动 baseline 的一个要素。
+
+\begin{table}[htbp]
+\centering\small
+\caption{实验设计}
+\label{tab:maize-design}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+实验 & 模型 & 样本 & 阈值 & 时间控制 \\
+\midrule
+Reduced form & FE & M5 & 28\,$^\circ$C & 全国二次趋势 \\
+Baseline & CPH & M5 & 28\,$^\circ$C & 全国二次趋势 \\
+Robust 0 & \textbf{CPA} & M5 & 28\,$^\circ$C & 全国二次趋势 \\
+Robust 1 & CPH & \textbf{M10、M15} & 28\,$^\circ$C & 全国二次趋势 \\
+Robust 2 & CPH & M5 & \textbf{27、29、30\,$^\circ$C} & 全国二次趋势 \\
+Robust 3 & CPH & M5 & 28\,$^\circ$C & \textbf{年份 fixed effects} \\
+Robust 4 & CPH & M5 & 28\,$^\circ$C & \textbf{年份 fixed effects 加分省二次趋势} \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.9\textwidth}\footnotesize
+注：所有实验都包含县 fixed effects。FE 不含 climate penalty，CPH 只对 HDD 加 climate penalty，CPA 对 HDD、GDD 与降水都加。
+\end{minipage}
+\end{table}
 
 \subsection{Summary Statistics}
-1、M5描述性统计表
+\textbf{1、M5 描述统计。}见表~\ref{tab:maize-desc}。县内标准差是减去本县均值后的标准差，它对应 fixed effects 回归实际使用的 variation。HDD（28\,$^\circ$C）的县内标准差是 27.6\,$^\circ$C$\,\cdot$日，约为总体标准差的四成，其余差异来自县与县之间的 climatic differences。
 
-2、M5平均产量 4.55 t/ha，平均 600 斤/亩，按year/province绘制平均产量统计图。
+\begin{table}[htbp]
+\centering\small
+\caption{M5 样本描述统计（$N=$ 48,499）}
+\label{tab:maize-desc}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & 均值 & 标准差 & 县内标准差 & 最小值 & 中位数 & 最大值 \\
+\midrule
+单产（吨/公顷） & 4.55 & 1.85 & 1.42 & 0.48 & 4.52 & 9.89 \\
+$\ln$ 单产 & 1.415 & 0.488 & 0.400 & $-$0.726 & 1.508 & 2.291 \\
+降水（毫米） & 876.4 & 399.0 & 184.9 & 16.1 & 817.3 & 3,080.6 \\
+GDD，27\,$^\circ$C & 2,358.5 & 558.0 & 71.3 & 48.6 & 2,538.2 & 3,410.0 \\
+HDD，27\,$^\circ$C & 113.3 & 92.8 & 33.2 & 0.0 & 102.4 & 529.8 \\
+GDD，28\,$^\circ$C & 2,392.4 & 578.3 & 75.4 & 48.6 & 2,574.3 & 3,532.7 \\
+HDD，28\,$^\circ$C & 79.4 & 70.3 & 27.6 & 0.0 & 67.6 & 434.4 \\
+GDD，29\,$^\circ$C & 2,418.1 & 594.5 & 79.0 & 48.6 & 2,600.8 & 3,630.1 \\
+HDD，29\,$^\circ$C & 53.7 & 51.8 & 22.4 & 0.0 & 41.9 & 347.8 \\
+GDD，30\,$^\circ$C & 2,437.0 & 607.2 & 82.2 & 48.6 & 2,618.9 & 3,714.0 \\
+HDD，30\,$^\circ$C & 34.8 & 37.1 & 17.7 & 0.0 & 24.2 & 271.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{2、平均单产。}M5 的平均单产是 4.55 吨/公顷，合 607 斤/亩。图~\ref{fig:maize-yield} 左图显示，县均单产由 1981 年的 3.07 吨/公顷升至 2015 年的 5.32 吨/公顷，2004 年以后增长放缓；右图显示宁夏、吉林、山东最高，福建、上海、江西最低。每年进入样本的县由 833 个增加到约 2,000 个，因此年度均值的变化也包含样本构成的变化。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/climate-change-and-maize-production/yield_by_year_and_province.pdf}
+\caption{M5 样本的平均玉米单产。所有县年观测等权，未按玉米面积加权。}
+\label{fig:maize-yield}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/climate-change-and-maize-production/yield_by_province_year.pdf}
+\caption{各省逐年的平均玉米单产（M5 样本）。灰色表示该省当年没有观测；竖线标出 1990 年的断点。}
+\label{fig:maize-heat}
+\end{figure}
+
+\begin{pitfall}[1990 年以前的单产可能没有与县码正确对应]
+\label{pit:maize-break}
+图~\ref{fig:maize-heat} 在 1989 与 1990 年之间有明显断点：吉林由 3.01 升至 6.10 吨/公顷，福建由 3.55 降至 1.91 吨/公顷。三项检查指向同一个问题（FULL 样本）：
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & 1981--1986 & 1987--1989 & 1990--2015 \\
+\midrule
+与本县 1995--2005 年均值的相关系数 & $-$0.01 & $-$0.04 & 0.69 \\
+相邻两年单产变化超过 50 个对数点的县 & 28\% & 45\% & 9\% \\
+各省平均单产的标准差（吨/公顷） & 0.72 & 0.36 & 1.08 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent 第二行的 1990--2015 年一栏不含 1990 年；1990 年相对 1989 年变化超过 50 个对数点的县占 49\%。第三行显示，1987--1989 年各省均值几乎相同。第一行是最直接的证据，下面说明它怎么计算、识别什么。
+
+\textbf{1、定义。}对每个年份 $t$，在当年与参照期都有单产的县之间计算横截面相关系数：
+\begin{equation}
+\rho_t=\Corr_i\bigl(\ln y_{it},\;\bar y_{i,-t}\bigr),\qquad
+\bar y_{i,-t}=\frac{1}{|\mathcal{R}_i\setminus\{t\}|}\sum_{s\in\mathcal{R}_i\setminus\{t\}}\ln y_{is},
+\label{eq:maize-rho}
+\end{equation}
+其中 $\mathcal{R}_i$ 是 $i$ 县在参照期 1995--2005 年内的有效年份。参照期均值不含 $t$ 年自身，以免同一个数与自己相关。相关系数在同一年的县与县之间计算，全国单产的整体上升不影响它。表中数字是各时期内 $\rho_t$ 的简单平均。
+
+\begin{lstlisting}[language=Python]
+lny = d.pivot(index='county', columns='year', values='ln_yield')  # FULL
+
+def rho(t):                                       # across counties, year t
+    ref = lny[[s for s in range(1995, 2006) if s != t]].mean(axis=1)
+    return lny[t].corr(ref)
+\end{lstlisting}
+
+\textbf{2、Identification。}要识别的是 $t$ 年的单产记录中，与县码正确对应的比例 $\pi_t$。把单产写成 $\ln y_{it}=a_i+d_t+e_{it}$：$a_i$ 是由土壤、地形、灌溉条件等决定的本县长期水平，$d_t$ 是全国共同的年份变化，$e_{it}$ 是当年的波动。若记录对应正确，$\ln y_{it}$ 与 $\bar y_{i,-t}$ 含有同一个 $a_i$，相关系数为正，记作 $\rho^{*}$；若记录来自随机的另一个县，两者不再有共同的成分，相关系数为零。两类记录混合时，
+\begin{equation}
+\rho_t\approx\pi_t\,\rho^{*}.
+\label{eq:maize-pi}
+\end{equation}
+以 1990--2015 年的均值 0.69 近似 $\rho^{*}$，则 $\rho_t$ 接近零意味着 $\pi_t$ 接近零。判断「接近零」以随机配对为基准：把 $t$ 年的单产在县之间随机打乱 1,000 次，1981--1989 年各年相关系数的 95\% 区间都在 $\pm$0.08 以内，实际的 $\rho_t$ 介于 $-$0.08 与 0.03 之间，没有一年高于随机配对的上界（1987 年略低于下界）。早期记录与县码的对应程度，不比随机分配更好。
+
+\textbf{3、这一识别依赖的 assumption。}
+\begin{enumerate}
+  \item \textbf{县的相对单产水平有持续性。}若各县的 $a_i$ 在 1980 年代与 1995--2005 年之间确实发生了大幅重排，$\rho_t$ 也会偏低。但这种变化应随间隔年数逐渐累积，而数据是在一年之内由 1989 年的 $-$0.004 跳到 1990 年的 0.68。作为对照，1989 年距参照期起点只有 6 年，2015 年距参照期终点有 10 年，后者的 $\rho_t$ 仍有 0.50。
+  \item \textbf{参照期本身对应正确。}1991 年以后，相邻两年单产的相关系数在 0.51 到 0.83 之间，说明后期数据前后连贯。改用 2006--2015 年作参照期，1989 与 1990 年的相关系数为 $-$0.04 与 0.56，结论相同。
+  \item \textbf{跳变不是由县的构成变化造成的。}1990 年新进入样本的县较多。只保留 1989 与 1990 两年都有单产的 718 个县，相关系数仍由 $-$0.03 升至 0.69。
+\end{enumerate}
+
+\textbf{4、不能识别什么。}$\rho_t$ 接近零说明单产与县码没有对应关系，但不能区分「真实单产配错了县」与「数字本身不可靠」。与上一年单产的相关系数提供了线索：1982--1986 年为 0.35 到 0.55，说明 1981--1986 年的数据内部连贯，更像是使用了同一套错误的县码；1987--1990 年只有 $-$0.02 到 0.10，两种解释都有可能。因此仍须对照 1981--1989 年的原始资料核实县码【待确认】。
+
+1990 年以前的观测占 M5 的 17\%。这一问题对估计结果的影响见第~\ref{sec:maize-baseline} 节的易错点~\ref{pit:maize-sub}。
+\end{pitfall}
 
 \section{Model Identification}
 \subsection{Reduced Form}
-FE: 数学公式 + Python Code + Results表格
+先用不含 climate penalty 的 fixed effects 模型（FE）估计高温与单产的关系：
+\begin{equation}
+\begin{aligned}
+\ln y_{it}={}&\beta_G G_{it}+\beta_{G2}G_{it}^2+\beta_H H_{it}+\beta_P P_{it}+\beta_{P2}P_{it}^2\\
+&+\alpha_i+\lambda_1\tau_t+\lambda_2\tau_t^2+\eps_{it},
+\end{aligned}
+\label{eq:maize-fe}
+\end{equation}
+其中 $\tau_t=(t-2000)/10$。$\alpha_i$ 是县 fixed effects，吸收土壤、地形等不随时间变化的差异；$\lambda_1\tau_t+\lambda_2\tau_t^2$ 是全国共同的二次趋势，吸收平滑的技术进步。$\beta_H$ 由同一县在较热年份与较凉年份之间的单产差异识别：$H$ 增加 1，即 HDD 增加 10\,$^\circ$C$\,\cdot$日，单产约变化 $100\beta_H\%$。
+
+估计分三步：各变量减去本县均值，剔除时间趋势，再做 OLS 并按县聚类。
+
+\begin{lstlisting}[language=Python]
+def demean(a, g):                                 # county within transformation
+    return a - pd.DataFrame(a).groupby(g).transform('mean').to_numpy()
+
+def ols_cluster(y, X, Z, county, cluster):
+    """Coefficients on X, with county fixed effects and time controls Z."""
+    y, X, Z = (demean(a, county) for a in (y[:, None], X, Z))
+    U, s, _ = np.linalg.svd(Z, full_matrices=False)
+    U = U[:, s > 1e-9 * s[0]]                     # drop redundant time controls
+    y, X = y - U @ (U.T @ y), X - U @ (U.T @ X)
+    b = np.linalg.solve(X.T @ X, X.T @ y)
+    score = pd.DataFrame(X * (y - X @ b)).groupby(cluster).sum().to_numpy()
+    n, k, C = len(y), X.shape[1] + U.shape[1] + len(set(county)), len(score)
+    A = np.linalg.inv(X.T @ X)
+    V = A @ score.T @ score @ A * C / (C - 1) * (n - 1) / (n - k)        # CR1
+    return b[:, 0], V
+
+G, H, P = m5.g28.to_numpy(), m5.h28.to_numpy(), m5.p.to_numpy()
+y, i = m5.ln_yield.to_numpy(), m5.county.to_numpy()
+tau = (m5.year.to_numpy() - 2000) / 10
+X_fe = np.column_stack([G, G**2, H, P, P**2])
+Z_t = np.column_stack([tau, tau**2])
+b_fe, V_fe = ols_cluster(y, X_fe, Z_t, i, i)
+\end{lstlisting}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reduced form、Baseline 与 Robust 0 的估计结果}
+\label{tab:maize-main}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Reduced form & Baseline & Robust 0 \\
+ & FE & CPH & CPA \\
+\midrule
+$H$（HDD） & $-$0.455$^{***}$ & $-$0.368$^{***}$ & $-$0.363$^{***}$ \\
+ & (0.073) & (0.088) & (0.088) \\
+\quad 省聚类 $p$ 值 & 0.035 & 0.117 & 0.118 \\
+$(H-\mu^H)^2$ &  & $-$0.0246$^{***}$ & $-$0.0138 \\
+ &  & (0.0089) & (0.0092) \\
+\quad 省聚类 $p$ 值 &  & 0.119 & 0.474 \\
+$G$（GDD） & $-$88.50$^{***}$ & $-$88.21$^{***}$ & $-$94.74$^{***}$ \\
+ & (16.00) & (15.99) & (16.31) \\
+$G^2$ & 19.77$^{***}$ & 19.47$^{***}$ & 20.94$^{***}$ \\
+ & (3.25) & (3.25) & (3.35) \\
+$P$（降水） & 33.56$^{***}$ & 33.34$^{***}$ & 29.30$^{***}$ \\
+ & (3.82) & (3.82) & (4.01) \\
+$P^2$ & $-$14.57$^{***}$ & $-$14.38$^{***}$ & $-$11.79$^{***}$ \\
+ & (1.58) & (1.57) & (1.67) \\
+$(G-\mu^G)^2$ &  &  & $-$54.08$^{*}$ \\
+ &  &  & (28.47) \\
+$(P-\mu^P)^2$ &  &  & $-$16.80$^{***}$ \\
+ &  &  & (3.39) \\
+\midrule
+县年观测 & 48,499 & 48,499 & 48,499 \\
+县 & 2,279 & 2,279 & 2,279 \\
+partial $R^2$ & 0.0066 & 0.0068 & 0.0076 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{HDD 增加 10\,$^\circ$C$\,\cdot$日的响应（对数点，方括号为 95\% 置信区间）}} \\
+short-run response（FE 为总响应） & $-$0.455 & $-$0.392 & $-$0.377 \\
+ & [$-$0.598, $-$0.312] & [$-$0.554, $-$0.230] & [$-$0.539, $-$0.216] \\
+long-run response &  & $-$0.368 & $-$0.363 \\
+ &  & [$-$0.540, $-$0.196] & [$-$0.536, $-$0.191] \\
+adaptation 减损 &  & 0.0246 & 0.0138 \\
+ &  & [0.007, 0.042] & [$-$0.004, 0.032] \\
+减损占 short-run 损失 &  & 6.3\% & 3.7\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.95\textwidth}\footnotesize
+注：被解释变量为 $\ln y$，M5 样本，28\,$^\circ$C 阈值，均含县 fixed effects 与全国二次趋势。系数与标准误均乘以 100。圆括号内为按县聚类的标准误；*、**、*** 分别表示按县聚类在 10\%、5\%、1\% 水平上显著。响应由各县 climate 处出发计算。partial $R^2$ 是剔除县 fixed effects 与时间趋势之后 weather 变量的解释力。
+\end{minipage}
+\end{table}
+
+结果见表~\ref{tab:maize-main} 第一列。HDD 增加 10\,$^\circ$C$\,\cdot$日，单产下降 0.455 个对数点（对数变化的 100 倍），约合 0.45\%，95\% 置信区间为 [$-$0.598, $-$0.312]；按省聚类的 $p$ 值为 0.035。HDD 增加 1 个县内标准差（27.6\,$^\circ$C$\,\cdot$日），单产下降 1.25 个对数点。$\beta_H$ 不能解释为「完全没有 adaptation 时的损害」，因为历史生产中已经包含各县对本地 climate 的长期调整。
 
 \subsection{baseline model}
-CPH: 数学公式 + Python Code + Results表格
+\label{sec:maize-baseline}
+baseline 在式~\ref{eq:maize-fe} 中加入 HDD 的 climate penalty（CPH），设定沿用 \citet{merel2021climate}，原理见\chref{ch:merel-gammans-2021}：
+\begin{equation}
+\begin{aligned}
+\ln y_{it}={}&\beta_G G_{it}+\beta_{G2}G_{it}^2+\beta_H H_{it}+\gamma_H\bigl(H_{it}-\mu^H_i\bigr)^2+\beta_P P_{it}+\beta_{P2}P_{it}^2\\
+&+\alpha_i+\lambda_1\tau_t+\lambda_2\tau_t^2+\eps_{it}.
+\end{aligned}
+\label{eq:maize-cph}
+\end{equation}
+变量定义见表~\ref{tab:maize-dict}。数据为 M5 样本，48,499 个县年、2,279 个县，1981--2015 年（缺 2012 年）。
 
-model identification + variable definition + data range
+\textbf{1、Identification。}式~\ref{eq:maize-cph} 的设想是，各县的生产安排（品种、农时、灌溉等）已经按本地 climate $\mu^H_i$ 调整，当年 weather 偏离 $\mu^H_i$ 越远，额外损失越大，即 $\gamma_H<0$。把平方项展开可以看出 $\gamma_H$ 由什么 variation 识别：
+\begin{equation}
+\gamma_H\bigl(H_{it}-\mu^H_i\bigr)^2=\gamma_H H_{it}^2-2\gamma_H\,\mu^H_iH_{it}+\gamma_H\bigl(\mu^H_i\bigr)^2 .
+\label{eq:maize-expand}
+\end{equation}
+最后一项不随时间变化，被 $\alpha_i$ 吸收。余下两项各对应一种 variation：第一项是同一县内单产对 HDD 响应的曲率，第二项是热县与冷县对同样高温的响应差异。$\gamma_H<0$ 时，climate 越热的县对高温越不敏感。
 
-coefficient intepretion
+这一识别依赖四条 assumption：
+\begin{enumerate}
+  \item \textbf{weather 外生。}控制县 fixed effects 与时间趋势后，县内的 weather 波动与影响单产的其他因素无关。若高温年份伴随未控制的干旱、日照或投入变化，$\beta_H$ 会混入它们的影响。
+  \item \textbf{climate 稳定。}样本期内各县的 climate 不变，$\mu^H_i$ 能代表生产安排所对准的长期状态。$\mu^H_i$ 由该县的有效年份计算，县与县所用的年份不同；若 climate 有趋势，$\mu^H_i$ 的含义也随之不同。
+  \item \textbf{参数相同。}各县共用同一组 $\beta_H$ 与 $\gamma_H$。若热县与冷县的响应因灌溉条件等原因而不同，这一差异会被归入 $\gamma_H$。
+  \item \textbf{long-run response 对 HDD 是线性的。}\citet{merel2021climate} 的设定同时包含 weather 的平方项与 penalty term，式~\ref{eq:maize-cph} 则没有单独加入 $H^2$，因此数据中所有与 $H^2$ 有关的曲率都归入 $\gamma_H$。探索性检验显示，加入 $H^2$ 后它的系数显著（按县聚类 $t=$ 7.7，按省聚类 $t=$ 2.4），$\gamma_H$ 由 $-$0.0246 变为 $-$0.0727（均乘以 100）。方向不变，但量级对这一约束敏感，是否改用含 $H^2$ 的设定有待讨论。
+\end{enumerate}
 
-\subsection{Robust 0: full pernalty terms}
-数学公式 + Python Code + Results表格
+\textbf{2、Coefficient interpretation。}设 HDD 从本县 climate 处出发增加 $\delta$ 个单位（每单位为 10\,$^\circ$C$\,\cdot$日），GDD 与降水不变。比较两种生产安排：
+\begin{align}
+\text{short-run response（安排不变）：}\quad &\Delta^{\mathrm{SR}}(\delta)=\beta_H\delta+\gamma_H\delta^2, \label{eq:maize-sr}\\
+\text{long-run response（安排随 climate 调整）：}\quad &\Delta^{\mathrm{LR}}(\delta)=\beta_H\delta, \label{eq:maize-lr}\\
+\text{adaptation 减损：}\quad &\Delta^{\mathrm{LR}}(\delta)-\Delta^{\mathrm{SR}}(\delta)=-\gamma_H\delta^2. \label{eq:maize-gain}
+\end{align}
+有三点需要注意。第一，adaptation 是同一个 CPH 方程内两种安排之差，不是 FE 与 CPH 两个 $\beta_H$ 之差。第二，在 $H_{it}=\mu^H_i$ 处，两种 response 的 marginal effect 都等于 $\beta_H$，差别只在有限幅度的变化上出现，所以必须报告具体的 $\delta$。第三，式~\ref{eq:maize-sr} 涉及两个系数，标准误须用两者的协方差计算：记 $\mathbf{a}=(\delta,\delta^2)'$，则 $\mathrm{se}\bigl(\Delta^{\mathrm{SR}}\bigr)=\sqrt{\mathbf{a}'\mathbf{V}\mathbf{a}}$，$\mathbf{V}$ 是 $(\hat\beta_H,\hat\gamma_H)$ 的协方差矩阵；adaptation 减损只含 $\gamma_H$，其显著性与 $\gamma_H$ 相同。
+
+\begin{lstlisting}[language=Python]
+X_cph = np.column_stack([X_fe, (H - m5.mu_h28.to_numpy())**2])
+b, V = ols_cluster(y, X_cph, Z_t, i, i)
+
+delta = 1                                         # HDD + 10 degree-days
+a_sr = np.array([0, 0, delta, 0, 0, delta**2])    # arrangements fixed
+a_lr = np.array([0, 0, delta, 0, 0, 0])           # arrangements adjusted
+for a in (a_sr, a_lr, a_lr - a_sr):               # last one: the gain
+    est, se = 100 * a @ b, 100 * np.sqrt(a @ V @ a)
+\end{lstlisting}
+
+\textbf{3、结果。}见表~\ref{tab:maize-main} 第二列。$\hat\gamma_H$ 为负，在县聚类下显著（$p=$ 0.006），在省聚类下不显著（$p=$ 0.119）。HDD 增加 10\,$^\circ$C$\,\cdot$日时，安排不变的损失是 0.392 个对数点，安排调整后的损失是 0.368 个对数点，adaptation 减损 0.0246 个对数点，95\% 置信区间为 [0.007, 0.042]，相当于 short-run 损失的 6.3\%（Fieller 区间 [1.5\%, 16.0\%]）。减损的量级很小。
+
+两个控制变量的形状也需要说明。降水的响应呈倒 U 形，在约 1,160 毫米处最高。GDD 的响应呈 U 形，最低点在约 2,260\,$^\circ$C$\,\cdot$日，低于样本均值 2,392，即多数观测（66\%）处于 GDD 增加而单产上升的区间；GDD 很低的县响应方向相反，与农学预期不符，原因有待检查。
+
+\begin{pitfall}[baseline 的 adaptation 证据来自 1990 年以前的数据]
+\label{pit:maize-sub}
+易错点~\ref{pit:maize-break} 指出 1990 年以前的单产可能没有与县码正确对应。把 baseline 的设定分别用于两个时期（各时期内至少 5 个有效年份，$\mu_i$ 在时期内重新计算）：
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & 全样本 M5 & 1981--1989 & 1990--2015 \\
+\midrule
+FE：$H$ & $-$0.455$^{***}$ & 0.467 & $-$0.801$^{***}$ \\
+ & (0.073) & (0.514) & (0.067) \\
+CPH：$H$ & $-$0.368$^{***}$ & 0.235 & $-$0.806$^{***}$ \\
+ & (0.088) & (0.494) & (0.081) \\
+CPH：$(H-\mu^H)^2$ & $-$0.0246$^{***}$ & 0.2782$^{*}$ & 0.0015 \\
+ & (0.0089) & (0.1649) & (0.0094) \\
+县年观测 & 48,499 & 6,276 & 40,117 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent 系数与标准误均乘以 100。1990--2015 年的高温损害约为全样本的 1.8 倍，在省聚类下也显著（$p<0.001$），而 $\hat\gamma_H$ 接近零（$p=$ 0.874）；改用 Robust~3、Robust~4 的时间控制，结论相同（$p=$ 0.538、0.743）。1981--1989 年内，高温对单产没有可识别的影响，这与产量记录配错县的解释一致。因此在核实早期数据之前，不宜把全样本的 $\hat\gamma_H$ 当作存在 adaptation 的证据。
+\end{pitfall}
+
+\subsection{Robust 0: full penalty terms}
+CPA 对 GDD 与降水也加入 climate penalty，检验 $\gamma_H$ 是否代替了其他 weather 变量的偏离：
+\begin{equation}
+\begin{aligned}
+\ln y_{it}={}&\beta_G G_{it}+\beta_{G2}G_{it}^2+\beta_H H_{it}+\beta_P P_{it}+\beta_{P2}P_{it}^2\\
+&+\gamma_H\bigl(H_{it}-\mu^H_i\bigr)^2+\gamma_G\bigl(G_{it}-\mu^G_i\bigr)^2+\gamma_P\bigl(P_{it}-\mu^P_i\bigr)^2\\
+&+\alpha_i+\lambda_1\tau_t+\lambda_2\tau_t^2+\eps_{it}.
+\end{aligned}
+\label{eq:maize-cpa}
+\end{equation}
+
+\begin{lstlisting}[language=Python]
+X_cpa = np.column_stack([X_cph, (G - m5.mu_g28.to_numpy())**2,
+                         (P - m5.mu_p.to_numpy())**2])
+b_cpa, V_cpa = ols_cluster(y, X_cpa, Z_t, i, i)
+\end{lstlisting}
+
+结果见表~\ref{tab:maize-main} 第三列。新增两项联合显著（县聚类 $F=$ 14.3，$p<0.001$），主要来自降水。加入它们之后 $\hat\gamma_H$ 缩小约 44\%，不再显著（$p=$ 0.135），adaptation 减损降为 0.0138 个对数点，置信区间包含零。$\hat\beta_H$ 几乎不变。可见 baseline 的 $\hat\gamma_H$ 有一部分反映的是降水与 GDD 的偏离，高温损害的估计则不受影响。
 
 \subsection{robust experiment design}
-Robust 3,4 的 数学公式与baseline不同，列出更新的数学公式 + Python Code。列出各个 Robust experiments 的 results tables。
+\textbf{Robust 1：M10、M15。}方程同式~\ref{eq:maize-cph}，只保留有效年份较多的县。表~\ref{tab:maize-r1} 显示，样本越严格，高温损害略大，adaptation 减损略小，结论与 baseline 一致。M10 与 M15 同样包含 1990 年以前的观测，因此不能回应易错点~\ref{pit:maize-sub} 的问题。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Robust 1：改变样本}
+\label{tab:maize-r1}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Baseline（M5） & M10 & M15 \\
+\midrule
+$H$（HDD） & $-$0.368$^{***}$ & $-$0.384$^{***}$ & $-$0.421$^{***}$ \\
+ & (0.088) & (0.090) & (0.102) \\
+\quad 省聚类 $p$ 值 & 0.117 & 0.118 & 0.136 \\
+$(H-\mu^H)^2$ & $-$0.0246$^{***}$ & $-$0.0238$^{***}$ & $-$0.0213$^{**}$ \\
+ & (0.0089) & (0.0090) & (0.0099) \\
+\quad 省聚类 $p$ 值 & 0.119 & 0.136 & 0.231 \\
+\midrule
+short-run response & $-$0.392 & $-$0.408 & $-$0.442 \\
+ & [$-$0.554, $-$0.230] & [$-$0.574, $-$0.242] & [$-$0.631, $-$0.254] \\
+long-run response & $-$0.368 & $-$0.384 & $-$0.421 \\
+ & [$-$0.540, $-$0.196] & [$-$0.560, $-$0.208] & [$-$0.621, $-$0.221] \\
+adaptation 减损 & 0.0246 & 0.0238 & 0.0213 \\
+ & [0.007, 0.042] & [0.006, 0.042] & [0.002, 0.041] \\
+减损占 short-run 损失 & 6.3\% & 5.8\% & 4.8\% \\
+\midrule
+县年观测 & 48,499 & 46,203 & 40,812 \\
+县 & 2,279 & 1,939 & 1,526 \\
+partial $R^2$ & 0.0068 & 0.0074 & 0.0083 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.9\textwidth}\footnotesize
+注：CPH 模型，28\,$^\circ$C 阈值，县 fixed effects 加全国二次趋势。其余说明同表~\ref{tab:maize-main}。
+\end{minipage}
+\end{table}
+
+\textbf{Robust 2：阈值 27、29、30\,$^\circ$C。}方程同式~\ref{eq:maize-cph}，$G$、$H$ 与相应的 $\mu$ 换成其他阈值的版本。阈值不同，「HDD 增加 10\,$^\circ$C$\,\cdot$日」代表的冲击强度也不同，跨列比较应看表~\ref{tab:maize-r2} 中按县内标准差计算的响应。按这一口径，高温损害随阈值提高略有增加，adaptation 减损则持续减小，到 30\,$^\circ$C 时不再显著。而 30\,$^\circ$C 正是按 $R^2$ 选出的 best fit（识别要点~\ref{id:maize-threshold}），所以 adaptation 的结论依赖阈值的选择。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Robust 2：改变温度阈值}
+\label{tab:maize-r2}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & 27\,$^\circ$C & Baseline（28\,$^\circ$C） & 29\,$^\circ$C & 30\,$^\circ$C \\
+\midrule
+$H$（HDD） & $-$0.263$^{***}$ & $-$0.368$^{***}$ & $-$0.505$^{***}$ & $-$0.685$^{***}$ \\
+ & (0.072) & (0.088) & (0.109) & (0.138) \\
+\quad 省聚类 $p$ 值 & 0.179 & 0.117 & 0.075 & 0.050 \\
+$(H-\mu^H)^2$ & $-$0.0220$^{***}$ & $-$0.0246$^{***}$ & $-$0.0267$^{**}$ & $-$0.0264 \\
+ & (0.0065) & (0.0089) & (0.0126) & (0.0187) \\
+\quad 省聚类 $p$ 值 & 0.054 & 0.119 & 0.240 & 0.438 \\
+\midrule
+short-run response & $-$0.285 & $-$0.392 & $-$0.532 & $-$0.711 \\
+ & [$-$0.419, $-$0.151] & [$-$0.554, $-$0.230] & [$-$0.731, $-$0.333] & [$-$0.959, $-$0.462] \\
+long-run response & $-$0.263 & $-$0.368 & $-$0.505 & $-$0.685 \\
+ & [$-$0.404, $-$0.122] & [$-$0.540, $-$0.196] & [$-$0.719, $-$0.291] & [$-$0.956, $-$0.413] \\
+adaptation 减损 & 0.0220 & 0.0246 & 0.0267 & 0.0264 \\
+ & [0.009, 0.035] & [0.007, 0.042] & [0.002, 0.051] & [$-$0.010, 0.063] \\
+减损占 short-run 损失 & 7.7\% & 6.3\% & 5.0\% & 3.7\% \\
+\midrule
+县年观测 & 48,499 & 48,499 & 48,499 & 48,499 \\
+县 & 2,279 & 2,279 & 2,279 & 2,279 \\
+partial $R^2$ & 0.0066 & 0.0068 & 0.0069 & 0.0069 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{HDD 增加 1 个县内标准差的响应（对数点）}} \\
+县内标准差（$^\circ$C$\,\cdot$日） & 33.2 & 27.6 & 22.4 & 17.7 \\
+short-run response & $-$1.116 & $-$1.201 & $-$1.262 & $-$1.293 \\
+adaptation 减损 & 0.242$^{***}$ & 0.187$^{***}$ & 0.133$^{**}$ & 0.083 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.95\textwidth}\footnotesize
+注：CPH 模型，M5 样本，县 fixed effects 加全国二次趋势。其余说明同表~\ref{tab:maize-main}。
+\end{minipage}
+\end{table}
+
+\textbf{Robust 3 与 Robust 4：时间控制。}Robust~3 用年份 fixed effects $\theta_t$ 取代全国二次趋势，允许每年出现任意形式的全国共同冲击：
+\begin{equation}
+\begin{aligned}
+\ln y_{it}={}&\beta_G G_{it}+\beta_{G2}G_{it}^2+\beta_H H_{it}+\gamma_H\bigl(H_{it}-\mu^H_i\bigr)^2+\beta_P P_{it}+\beta_{P2}P_{it}^2\\
+&+\alpha_i+\theta_t+\eps_{it}.
+\end{aligned}
+\label{eq:maize-cy}
+\end{equation}
+Robust~4 在此基础上加入分省的线性和平方趋势，$s(i)$ 表示 $i$ 县所在的省：
+\begin{equation}
+\begin{aligned}
+\ln y_{it}={}&\beta_G G_{it}+\beta_{G2}G_{it}^2+\beta_H H_{it}+\gamma_H\bigl(H_{it}-\mu^H_i\bigr)^2+\beta_P P_{it}+\beta_{P2}P_{it}^2\\
+&+\alpha_i+\theta_t+\kappa_{1,s(i)}\tau_t+\kappa_{2,s(i)}\tau_t^2+\eps_{it}.
+\end{aligned}
+\label{eq:maize-cyp}
+\end{equation}
+全国趋势已包含在 $\theta_t$ 之内，所以分省趋势须略去一个省作为参照。与 baseline 相比，代码只需更换时间控制矩阵：
+
+\begin{lstlisting}[language=Python]
+year, prov = m5.year.to_numpy(), m5.province.to_numpy()
+D_year = (year[:, None] == np.unique(year)).astype(float)
+D_prov = (prov[:, None] == np.unique(prov)[1:]).astype(float)   # one reference
+Z_cy = D_year
+Z_cyp = np.column_stack([D_year, D_prov * tau[:, None], D_prov * tau[:, None]**2])
+b_cy, V_cy = ols_cluster(y, X_cph, Z_cy, i, i)
+b_cyp, V_cyp = ols_cluster(y, X_cph, Z_cyp, i, i)
+\end{lstlisting}
+
+表~\ref{tab:maize-r34} 显示，两种设定下高温损害都比 baseline 略大，adaptation 减损为 0.0263 与 0.0210 个对数点，与 baseline 的 0.0246 接近。
+
+\begin{table}[htbp]
+\centering\small
+\caption{Robust 3 与 Robust 4：改变时间控制}
+\label{tab:maize-r34}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Baseline & Robust 3 & Robust 4 \\
+\midrule
+时间控制 & 全国二次趋势 & 年份 FE & 年份 FE 加分省趋势 \\
+\midrule
+$H$（HDD） & $-$0.368$^{***}$ & $-$0.418$^{***}$ & $-$0.449$^{***}$ \\
+ & (0.088) & (0.102) & (0.100) \\
+\quad 省聚类 $p$ 值 & 0.117 & 0.136 & 0.068 \\
+$(H-\mu^H)^2$ & $-$0.0246$^{***}$ & $-$0.0263$^{***}$ & $-$0.0210$^{**}$ \\
+ & (0.0089) & (0.0094) & (0.0098) \\
+\quad 省聚类 $p$ 值 & 0.119 & 0.151 & 0.352 \\
+\midrule
+short-run response & $-$0.392 & $-$0.444 & $-$0.470 \\
+ & [$-$0.554, $-$0.230] & [$-$0.635, $-$0.254] & [$-$0.655, $-$0.286] \\
+long-run response & $-$0.368 & $-$0.418 & $-$0.449 \\
+ & [$-$0.540, $-$0.196] & [$-$0.619, $-$0.217] & [$-$0.645, $-$0.254] \\
+adaptation 减损 & 0.0246 & 0.0263 & 0.0210 \\
+ & [0.007, 0.042] & [0.008, 0.045] & [0.002, 0.040] \\
+减损占 short-run 损失 & 6.3\% & 5.9\% & 4.5\% \\
+\midrule
+县年观测 & 48,499 & 48,499 & 48,499 \\
+县 & 2,279 & 2,279 & 2,279 \\
+partial $R^2$ & 0.0068 & 0.0075 & 0.0092 \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.9\textwidth}\footnotesize
+注：CPH 模型，M5 样本，28\,$^\circ$C 阈值，均含县 fixed effects。其余说明同表~\ref{tab:maize-main}。
+\end{minipage}
+\end{table}
+
+\textbf{小结。}第一，高温损害在各项实验中方向一致：把 4 个样本、4 个阈值和 3 种时间控制交叉组合，48 个 FE 回归的 $\hat\beta_H$ 全部为负，按县聚类都在 5\% 水平上显著，按省聚类有 35 个显著。第二，adaptation 的证据较弱：48 个 CPH 回归的 $\hat\gamma_H$ 都为负，按县聚类有 28 个在 5\% 水平上显著，按省聚类没有一个显著；CPA 中按县聚类显著的只有 2 个。第三，adaptation 的估计依赖 1990 年以前的数据，这部分数据须先核实。
+
+% 章末参考文献（只列本章引用的条目），勿删
+\chapterrefs
