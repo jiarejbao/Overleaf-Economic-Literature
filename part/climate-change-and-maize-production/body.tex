@@ -1,0 +1,31 @@
+\chapter{Climate Change Adaptation and Maize Production}
+\chdate{2026-12-16}{2026-12-16}
+
+\section{这是什么正文？}
+本part撰写 cliamte change adaptation and maize production 论文正文，从数据搜集开始写起，逐步成稿。
+
+\section{Data and Variables Construction}
+\subsection{Data Source}
+
+\subsection{Variables Construction}
+
+county,province,year,
+yield_t_ha,yield_recovered,
+precip_mm,gdd27,hdd27,gdd28,hdd28,gdd29,hdd29,gdd30,hdd30,
+valid_years,sample_m5,sample_m10,sample_m15,
+ln_yield,p,mu_p,g27,h27,mu_g27,mu_h27,g28,h28,mu_g28,mu_h28,g29,h29,mu_g29,mu_h29,g30,h30,mu_g30,mu_h30
+
+1、Resolution: County\_c \times Year\_t，空间范围 province 11~64 个省，XX 个县；时间范围 1984~2014 个年份；
+
+年份完整的县域有 XX 个；
+
+2、Dependent Variables
+yield\_t\_ha, yield\_recovered, ln\_yield 前者数据来源于XXX，是每个县域每年的所有季的亩产总和/平均一季的亩产；yield\_recovered 是虚拟变量，表示某个产量是真实数据0或者插值数据1；ln\_yield 是产量的对数化形式。
+
+以上 ln\_yield 用在 baseline regressions, yield\_t\_ha 用在 robust1 regressions中。
+
+3、Expressive Variables
+precip_mm,gdd27,hdd27,gdd28,hdd28,gdd29,hdd29,gdd30,hdd30,
+p,mu_p,g27,h27,mu_g27,mu_h27,g28,h28,mu_g28,mu_h28,g29,h29,mu_g29,mu_h29,g30,h30,mu_g30,mu_h30
+
+4、Controlled Variables
